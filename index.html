@@ -1,13 +1,94 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
-    <head>
-        <meta charset="UTF-8">
-        <title>-小彭哦-的网页</title>
-    </head>
-    <body>
-        <h1>欢迎来到-小彭哦-的网页!</h1>
-        <br>
-        <h2>感谢观看！</h2>
-        <p>Thanks for visiting!</p>
-    </body>
+
+<head>
+    <meta charset="UTF-8">
+    <!-- 核心1：加入这行代码，网页才能在手机上完美缩放 -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>-小彭哦-的网页</title>
+    <style>
+        /* 整体页面居中和背景色，暗色背景能更好凸显像素感 */
+        body {
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background-color: #f0f4f8; /* 浅灰蓝色背景，你可以改成 #222 试试暗黑像素风 */
+            font-family: sans-serif;
+            text-align: center;
+            color: #333;
+        }
+
+        /* 核心2：图片相关样式 */
+        .pixel-btn {
+            /* 建议把原图宽度控制在 50~100px 左右，然后在这里用 CSS 放大 */
+            width: 150px;
+            height: auto;
+
+            /* 强制保留像素锯齿，拒绝模糊！ */
+            image-rendering: pixelated;
+            image-rendering: -webkit-optimize-contrast;
+
+            /* 核心3：手机端消除点击延迟 */
+            touch-action: manipulation;
+            cursor: pointer;
+
+            /* 禁止长按保存/选中，提升按钮质感 */
+            user-select: none;
+            -webkit-touch-callout: none;
+
+            /* 增加悬浮动画效果 */
+            transition: transform 0.1s ease;
+            margin-bottom: 20px;
+        }
+
+        /* 鼠标/手指按下时的缩放反馈 */
+        .pixel-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* 排版美化 */
+        h1 {
+            font-size: 24px;
+            margin-bottom: 10px;
+            color: #1a1a1a;
+        }
+        h2 {
+            font-size: 18px;
+            font-weight: normal;
+            margin: 10px 0;
+            color: #555;
+        }
+        p {
+            font-size: 14px;
+            color: #888;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- 加上了 class="pixel-btn"，去掉了 inline 的 width="200" 让 CSS 接管 -->
+    <img id="button" class="pixel-btn" src="images/button.png" alt="按钮">
+
+    <h1>欢迎来到-小彭哦-的网页!</h1>
+    <h2>感谢观看！</h2>
+    <p>Thanks for visiting!</p>
+
+    <script>
+        const img = document.getElementById('button');
+
+        // 手机端最稳妥的点击事件监听
+        img.addEventListener('click', function (e) {
+            // 阻止默认事件，防止误触其他东西
+            e.preventDefault();
+
+            alert('功德+1');
+            // 以后你想换成跳转链接或者播放声音，可以写在这里
+        });
+    </script>
+</body>
+
 </html>
