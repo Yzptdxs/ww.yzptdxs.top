@@ -3,626 +3,1940 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Ww小彭的网页</title>
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Ww 小彭的网页：一块能在浏览器里真的打字、会发声的互动键盘。">
+  <title>Ww 小彭的网页｜能打字的互动键盘</title>
   <style>
+    :root {
+      --page-ink: #f4f0e6;
+      --muted: #a9b4c4;
+      --quiet: #7e8ca1;
+      --line: rgba(255, 255, 255, 0.09);
+      --focus: #82d9ff;
+
+      --gold-top: #ffe680;
+      --gold-mid: #f4bd42;
+      --gold-bottom: #d28e15;
+      --gold-edge: #93600e;
+      --gold-ink: #382506;
+
+      --key-h: 3.15rem;
+      --fn-h: 2.25rem;
+      --gap: 0.55rem;
+      --tray-pad: 1.55rem 1.75rem 1.35rem;
+      --numpad-w: 9.5rem;
+      --arrow-w: 6.5rem;
+      --main-gap: 1.15rem;
+    }
+
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
     }
 
+    html {
+      scroll-behavior: smooth;
+    }
+
     body {
       min-height: 100vh;
-      background: linear-gradient(145deg, #15151d, #1f1f2b);
+      padding: clamp(1.4rem, 3.4vw, 2.6rem) 1rem 2rem;
       display: flex;
       justify-content: center;
+      align-items: flex-start;
+      color: var(--page-ink);
+      font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+      background:
+        radial-gradient(circle at 14% -4%, rgba(244, 181, 62, 0.15), transparent 32rem),
+        radial-gradient(circle at 96% 86%, rgba(83, 157, 255, 0.09), transparent 30rem),
+        linear-gradient(155deg, #0a0d15 0%, #111623 52%, #0b0f19 100%);
+      background-attachment: fixed;
+    }
+
+    button,
+    textarea {
+      font: inherit;
+    }
+
+    button {
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    .page {
+      width: 100%;
+      max-width: 1120px;
+      display: flex;
+      flex-direction: column;
+      gap: clamp(1.25rem, 2.5vw, 1.9rem);
+    }
+
+    /* ===== 开场与引导 ===== */
+    .hero {
+      display: flex;
+      flex-direction: column;
       align-items: center;
-      font-family: 'Segoe UI', 'Inter', 'Helvetica Neue', sans-serif;
-      padding: 2rem 1rem;
+      gap: 0.9rem;
+      text-align: center;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+      color: var(--muted);
+      font-size: 0.86rem;
+      letter-spacing: 0.05em;
+    }
+
+    .brand-mark {
+      width: 2.2rem;
+      height: 2.2rem;
+      display: inline-grid;
+      place-items: center;
+      border-radius: 0.58rem;
+      color: #352307;
+      font-size: 0.8rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      background: linear-gradient(180deg, #ffe77f, #efb235);
+      box-shadow: 0 3px 0 #93600e, 0 6px 14px rgba(0, 0, 0, 0.35);
+    }
+
+    .brand-name {
+      color: #e9e4d8;
+      font-weight: 650;
+    }
+
+    .brand-tag {
+      padding: 0.23rem 0.58rem;
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.04);
+      color: #aab6c8;
+      font-size: 0.7rem;
+      letter-spacing: 0.08em;
+    }
+
+    h1 {
+      font-size: clamp(2.15rem, 5.3vw, 3.75rem);
+      line-height: 1.15;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      text-wrap: balance;
+      color: #f8f4e9;
+    }
+
+    h1 span {
+      color: transparent;
+      background: linear-gradient(100deg, #ffe98c 5%, #ffc245 62%, #f59b27 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+    }
+
+    .lead {
+      max-width: 43rem;
+      color: #afbbcc;
+      font-size: clamp(0.96rem, 1.7vw, 1.08rem);
+      line-height: 1.75;
+      text-wrap: balance;
+    }
+
+    .nowrap {
+      white-space: nowrap;
+    }
+
+    /* ===== 试打区 ===== */
+    .workspace {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .type-pad {
+      width: 100%;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 1.05rem 1.1rem 0.9rem;
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      background: linear-gradient(180deg, rgba(28, 36, 51, 0.94), rgba(17, 23, 35, 0.96));
+      box-shadow: 0 26px 60px -32px rgba(0, 0, 0, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.055);
+    }
+
+    .pad-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 0.65rem;
+    }
+
+    .pad-title-wrap {
+      display: flex;
+      align-items: baseline;
+      gap: 0.65rem;
+      min-width: 0;
+    }
+
+    .pad-title {
+      color: #f2ead9;
+      font-size: 0.9rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+
+    .pad-sub {
+      color: var(--quiet);
+      font-size: 0.77rem;
+    }
+
+    #charCount {
+      color: #95a3b8;
+      font-size: 0.77rem;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    #typeArea {
+      display: block;
+      width: 100%;
+      min-height: 6.2rem;
+      padding: 0.95rem 1rem;
+      resize: vertical;
+      border: 1px solid #2a3549;
+      border-radius: 14px;
+      outline: none;
+      background: #0b1019;
+      color: #eef4fc;
+      caret-color: #ffd45a;
+      font-size: 1.04rem;
+      line-height: 1.7;
+      tab-size: 4;
+      box-shadow: inset 0 2px 9px rgba(0, 0, 0, 0.32);
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    #typeArea::placeholder {
+      color: #69778d;
+    }
+
+    #typeArea:hover {
+      border-color: #3a4861;
+    }
+
+    #typeArea:focus {
+      border-color: #e1ab3f;
+      box-shadow: 0 0 0 3px rgba(244, 184, 60, 0.14), inset 0 2px 9px rgba(0, 0, 0, 0.32);
+    }
+
+    .pad-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.65rem 1rem;
+      margin-top: 0.7rem;
+    }
+
+    .status {
+      min-height: 1.25em;
+      flex: 1 1 14rem;
+      color: #95a4b9;
+      font-size: 0.8rem;
+      line-height: 1.55;
+    }
+
+    .pad-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-left: auto;
+    }
+
+    .utility {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      min-height: 2.35rem;
+      padding: 0.45rem 0.82rem;
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.045);
+      color: #dce5f0;
+      font-size: 0.8rem;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background 0.18s ease, border-color 0.18s ease, transform 0.12s ease, color 0.18s ease;
+    }
+
+    .utility svg {
+      width: 1rem;
+      height: 1rem;
+      flex: 0 0 auto;
+      fill: currentColor;
+    }
+
+    .utility .sound-waves {
+      fill: none;
+    }
+
+    .utility .sound-slash {
+      display: none;
+      fill: none;
+    }
+
+    .utility[aria-pressed="false"] .sound-waves {
+      display: none;
+    }
+
+    .utility[aria-pressed="false"] .sound-slash {
+      display: block;
+    }
+
+    .utility[aria-pressed="true"] {
+      border-color: rgba(255, 205, 95, 0.26);
+      color: #ffe39a;
+    }
+
+    .utility[aria-pressed="false"] {
+      color: #9eabba;
+    }
+
+    .utility:active {
+      transform: translateY(1px);
+    }
+
+    .utility:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .utility:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
     }
 
     /* ===== 键盘底座 ===== */
     .keyboard {
-      background: #0f0f14;
-      border-radius: 24px;
-      padding: 1.6rem 1.8rem 1.2rem;
-      box-shadow:
-        0 30px 50px -15px rgba(0, 0, 0, 0.9),
-        0 0 0 1px #2a2a35 inset,
-        0 0 0 3px #1a1a22 inset;
-      display: flex;
-      flex-direction: column;
-      gap: 0.55rem;
-      max-width: 1100px;
       width: 100%;
-    }
-
-    /* ===== 每一行 ===== */
-    .row {
-      display: flex;
-      gap: 0.55rem;
-    }
-
-    /* ===== 键帽基础样式 ===== */
-    .key {
-      /* 默认 1 单位宽，高统一 */
-      flex: 1 1 0;
-      height: 3.2rem;
-      position: relative;
-
-      /* 圆角小 */
-      border-radius: 6px;
-
-      /* 黄色渐变顶面 */
-      background: linear-gradient(180deg, #ffe066 0%, #f0b429 55%, #d6920f 100%);
-
-      /* 立体阴影：底部厚度 + 扩散 + 内高光 + 内暗边 */
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: var(--tray-pad);
+      border-radius: 26px;
+      background: linear-gradient(180deg, #171d29 0%, #0d121b 100%);
       box-shadow:
-        0 6px 0 0 #9a6d0e,
-        0 8px 12px -3px rgba(0, 0, 0, 0.75),
-        inset 0 2px 3px rgba(255, 255, 210, 0.85),
-        inset 0 -3px 4px rgba(70, 45, 0, 0.5),
-        inset 2px 0 3px rgba(255, 245, 180, 0.35),
-        inset -2px 0 3px rgba(90, 60, 5, 0.3);
-
-      /* 文字 */
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      color: #3a2a08;
-      font-size: 0.95rem;
-      font-weight: 700;
-      letter-spacing: 0.3px;
-      text-shadow: 0 1px 2px rgba(255, 240, 160, 0.8);
-
-      /* 交互 */
-      cursor: pointer;
+        0 34px 60px -22px rgba(0, 0, 0, 0.95),
+        0 0 0 1px rgba(255, 255, 255, 0.065) inset,
+        0 0 0 3px rgba(0, 0, 0, 0.32) inset;
       user-select: none;
-      transition: transform 0.06s cubic-bezier(0.2, 0.9, 0.4, 1),
-                  box-shadow 0.06s cubic-bezier(0.2, 0.9, 0.4, 1),
-                  background 0.06s ease;
-
-      /* 防止文字被选中 */
-      -webkit-tap-highlight-color: transparent;
+      -webkit-user-select: none;
     }
 
-    /* 悬停：轻微上浮 */
-    .key:hover {
-      transform: translateY(-2px);
-      box-shadow:
-        0 8px 0 0 #9a6d0e,
-        0 12px 16px -4px rgba(0, 0, 0, 0.85),
-        inset 0 3px 5px rgba(255, 255, 220, 0.95),
-        inset 0 -4px 5px rgba(70, 45, 0, 0.55),
-        inset 2px 0 4px rgba(255, 245, 180, 0.45),
-        inset -2px 0 3px rgba(90, 60, 5, 0.35);
-      background: linear-gradient(180deg, #fff0a0 0%, #f7c54a 55%, #e0a61a 100%);
-    }
-
-    /* 按压：下沉，厚度减少 */
-    .key:active,
-    .key.pressed {
-      transform: translateY(5px);
-      box-shadow:
-        0 1px 0 0 #9a6d0e,
-        0 3px 6px -1px rgba(0, 0, 0, 0.85),
-        inset 0 3px 6px rgba(90, 60, 10, 0.6),
-        inset 0 -1px 3px rgba(40, 25, 0, 0.35),
-        inset 2px 0 4px rgba(255, 235, 140, 0.25),
-        inset -2px 0 4px rgba(70, 45, 5, 0.35);
-      background: linear-gradient(180deg, #e6c23a 0%, #d4a82c 60%, #b8891e 100%);
-    }
-
-    .key:active, .key:focus {
-      outline: none;
-    }
-
-    /* ===== 特殊宽度 ===== */
-    /* 退格、Tab、反斜杠、回车、Shift、Ctrl 等 */
-    .key.wide-1-5 { flex-grow: 1.5; }
-    .key.wide-2   { flex-grow: 2; }
-    .key.wide-2-25 { flex-grow: 2.25; }
-    .key.wide-2-5 { flex-grow: 2.5; }
-    .key.wide-3   { flex-grow: 3; }
-    .key.wide-6-25 { flex-grow: 6.25; }
-
-    /* 空格键特殊处理：不参与 flex 拉伸，固定占据比例 */
-    .key.space {
-      flex: 6.25 1 0;
-    }
-
-    /* 小尺寸的键（F区稍微矮一点） */
-    .key.small {
-      height: 2.4rem;
-      font-size: 0.75rem;
-      border-radius: 5px;
-      box-shadow:
-        0 5px 0 0 #9a6d0e,
-        0 7px 10px -3px rgba(0, 0, 0, 0.75),
-        inset 0 2px 3px rgba(255, 255, 210, 0.85),
-        inset 0 -3px 4px rgba(70, 45, 0, 0.5),
-        inset 2px 0 3px rgba(255, 245, 180, 0.35),
-        inset -2px 0 3px rgba(90, 60, 5, 0.3);
-    }
-    .key.small:hover {
-      box-shadow:
-        0 7px 0 0 #9a6d0e,
-        0 10px 14px -4px rgba(0, 0, 0, 0.85),
-        inset 0 3px 5px rgba(255, 255, 220, 0.95),
-        inset 0 -4px 5px rgba(70, 45, 0, 0.55),
-        inset 2px 0 4px rgba(255, 245, 180, 0.45),
-        inset -2px 0 3px rgba(90, 60, 5, 0.35);
-    }
-    .key.small:active,
-    .key.small.pressed {
-      transform: translateY(4px);
-      box-shadow:
-        0 1px 0 0 #9a6d0e,
-        0 3px 5px -1px rgba(0, 0, 0, 0.85),
-        inset 0 2px 5px rgba(90, 60, 10, 0.6),
-        inset 0 -1px 2px rgba(40, 25, 0, 0.35),
-        inset 2px 0 3px rgba(255, 235, 140, 0.25),
-        inset -2px 0 3px rgba(70, 45, 5, 0.35);
-    }
-
-    /* F区、Esc 区域的键文字小一点 */
-    .key.fn-key {
-      font-size: 0.7rem;
-    }
-
-    /* 字母键稍微大一点的字 */
-    .key.letter {
-      font-size: 1.1rem;
-    }
-
-    /* 方向键区域单独处理 */
-    .arrow-group {
-      display: flex;
-      gap: 0.55rem;
-      flex: 3 1 0;
-    }
-    .arrow-group .key {
-      flex: 1 1 0;
-    }
-
-    /* 左侧修饰键和右侧修饰键 */
-    .mod-left, .mod-right {
-      display: flex;
-      gap: 0.55rem;
-      flex: 1.5 1 0;
-    }
-
-    /* 右侧数字键盘区的小键盘布局 */
-    .numpad {
+    .desktop-keyboard {
       display: flex;
       flex-direction: column;
-      gap: 0.55rem;
-      flex: 0 0 auto;
-      width: 9.5rem;
-    }
-    .numpad .row {
-      gap: 0.55rem;
-    }
-    .numpad .key {
-      height: 3.2rem;
+      gap: var(--gap);
     }
 
-    /* 主键区 + 小键盘整体横向布局 */
+    .mobile-keyboard {
+      display: none;
+    }
+
+    /* ===== 键帽：按类别建立视觉层级 ===== */
+    .key {
+      --units: 1;
+      --key-top: var(--gold-top);
+      --key-mid: var(--gold-mid);
+      --key-bottom: var(--gold-bottom);
+      --key-edge: var(--gold-edge);
+      --key-ink: var(--gold-ink);
+      --key-depth: 5px;
+      --key-highlight: rgba(255, 255, 255, 0.42);
+      --key-shade: rgba(92, 47, 0, 0.2);
+      --key-text-shadow: 0 1px 1px rgba(255, 248, 207, 0.42);
+
+      position: relative;
+      flex: var(--units) 1 0;
+      min-width: 0;
+      height: var(--key-h);
+      padding: 0 0.25rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      appearance: none;
+      border: 0;
+      border-radius: 8px;
+      color: var(--key-ink);
+      background: linear-gradient(180deg, var(--key-top) 0%, var(--key-mid) 55%, var(--key-bottom) 100%);
+      box-shadow:
+        0 var(--key-depth) 0 0 var(--key-edge),
+        0 calc(var(--key-depth) + 4px) 12px -2px rgba(0, 0, 0, 0.58),
+        inset 0 2px 2px var(--key-highlight),
+        inset 0 -2px 3px var(--key-shade);
+      font-family: inherit;
+      font-size: 0.94rem;
+      font-weight: 750;
+      line-height: 1;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      text-shadow: var(--key-text-shadow);
+      cursor: pointer;
+      transition:
+        transform 0.075s cubic-bezier(0.2, 0.9, 0.4, 1),
+        box-shadow 0.075s cubic-bezier(0.2, 0.9, 0.4, 1),
+        filter 0.13s ease;
+    }
+
+    .key--letter {
+      font-size: 1rem;
+      font-weight: 780;
+    }
+
+    .key--mod {
+      --key-top: #56657f;
+      --key-mid: #3d4b63;
+      --key-bottom: #2a3549;
+      --key-edge: #121a28;
+      --key-ink: #eff4fc;
+      --key-highlight: rgba(255, 255, 255, 0.16);
+      --key-shade: rgba(0, 0, 0, 0.3);
+      --key-text-shadow: 0 1px 1px rgba(0, 0, 0, 0.42);
+      font-size: 0.82rem;
+      font-weight: 690;
+      letter-spacing: 0.015em;
+    }
+
+    .key--fn {
+      --key-top: #2d384c;
+      --key-mid: #222c3e;
+      --key-bottom: #182131;
+      --key-edge: #080d16;
+      --key-ink: #b9c6d9;
+      --key-depth: 3px;
+      --key-highlight: rgba(255, 255, 255, 0.085);
+      --key-shade: rgba(0, 0, 0, 0.32);
+      --key-text-shadow: 0 1px 1px rgba(0, 0, 0, 0.35);
+      border-radius: 6px;
+      font-size: 0.68rem;
+      font-weight: 650;
+      letter-spacing: 0.025em;
+    }
+
+    .key--fn.key--esc {
+      --key-top: #47384b;
+      --key-mid: #342c43;
+      --key-bottom: #251f35;
+      --key-ink: #ffd28d;
+    }
+
+    .key--accent {
+      --key-top: #ffb36c;
+      --key-mid: #ff8a50;
+      --key-bottom: #e65f3b;
+      --key-edge: #8b2e22;
+      --key-ink: #2d1208;
+      --key-highlight: rgba(255, 255, 255, 0.4);
+      --key-shade: rgba(120, 27, 0, 0.25);
+      --key-text-shadow: 0 1px 1px rgba(255, 222, 178, 0.38);
+      font-weight: 780;
+    }
+
+    /* 可锁定的修饰键：青绿色表示“正在保持” */
+    .key.active {
+      --key-top: #a1f0e5;
+      --key-mid: #61ccc3;
+      --key-bottom: #349da0;
+      --key-edge: #1b5d68;
+      --key-ink: #06272e;
+      --key-highlight: rgba(255, 255, 255, 0.4);
+      --key-shade: rgba(0, 62, 70, 0.22);
+      --key-text-shadow: none;
+    }
+
+    /* 同一行按标准键宽比例分配；min-width: 0 防止长标签挤坏布局 */
+    .unit-1-25 { --units: 1.25; }
+    .unit-1-5  { --units: 1.5; }
+    .unit-1-6  { --units: 1.6; }
+    .unit-1-7  { --units: 1.7; }
+    .unit-1-75 { --units: 1.75; }
+    .unit-2    { --units: 2; }
+    .unit-2-25 { --units: 2.25; }
+    .unit-2-75 { --units: 2.75; }
+    .unit-5    { --units: 5; }
+    .unit-6-25 { --units: 6.25; }
+
+    .key.pressed,
+    .key:active {
+      transform: translateY(calc(var(--key-depth) - 1px));
+      filter: brightness(0.92) saturate(0.96);
+      box-shadow:
+        0 1px 0 0 var(--key-edge),
+        0 3px 6px -1px rgba(0, 0, 0, 0.48),
+        inset 0 3px 5px rgba(24, 18, 8, 0.32),
+        inset 0 -1px 2px rgba(255, 255, 255, 0.12);
+      transition-duration: 0.035s;
+    }
+
+    .key:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 3px;
+      z-index: 2;
+    }
+
+    @media (hover: hover) {
+      .key:hover {
+        filter: brightness(1.075) saturate(1.04);
+        transform: translateY(-1px);
+      }
+
+      .utility:hover:not(:disabled) {
+        border-color: rgba(255, 255, 255, 0.22);
+        background: rgba(255, 255, 255, 0.09);
+      }
+    }
+
+    /* ===== 桌面键盘结构 ===== */
+    .fn-row {
+      display: flex;
+      gap: calc(var(--gap) * 1.5);
+    }
+
+    .fn-group {
+      display: flex;
+      flex: var(--span) var(--span) 0;
+      gap: var(--gap);
+      min-width: 0;
+    }
+
+    .fn-group--1 { --span: 1; }
+    .fn-group--3 { --span: 3; }
+    .fn-group--4 { --span: 4; }
+
+    .fn-group .key {
+      flex: 1 1 0;
+      padding-inline: 0.1rem;
+    }
+
     .keyboard-main {
       display: flex;
-      gap: 1.2rem;
-      width: 100%;
+      align-items: flex-start;
+      gap: var(--main-gap);
     }
+
     .main-keys {
-      flex: 1 1 auto;
+      flex: 1 1 0;
+      min-width: 0;
       display: flex;
       flex-direction: column;
-      gap: 0.55rem;
+      gap: var(--gap);
     }
 
-    /* 小屏适配 */
-    @media (max-width: 900px) {
-      .keyboard {
-        padding: 1rem 1rem 0.8rem;
-        border-radius: 18px;
-        gap: 0.4rem;
+    .row {
+      display: flex;
+      gap: var(--gap);
+      min-width: 0;
+    }
+
+    .arrow-cluster {
+      flex: 0 0 var(--arrow-w);
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-rows: repeat(2, var(--key-h));
+      gap: var(--gap);
+      margin-top: auto;
+    }
+
+    .arrow-cluster .key {
+      width: 100%;
+      padding-inline: 0;
+      font-size: 1rem;
+    }
+
+    .arrow-up { grid-column: 2; grid-row: 1; }
+    .arrow-left { grid-column: 1; grid-row: 2; }
+    .arrow-down { grid-column: 2; grid-row: 2; }
+    .arrow-right { grid-column: 3; grid-row: 2; }
+
+    /* 真正的四列五层网格：加号与 Enter 正确跨两行 */
+    .numpad {
+      flex: 0 0 var(--numpad-w);
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-rows: repeat(5, var(--key-h));
+      gap: var(--gap);
+    }
+
+    .numpad .key {
+      width: 100%;
+      min-width: 0;
+      height: 100%;
+      padding-inline: 0.12rem;
+      font-size: 0.84rem;
+    }
+
+    .numpad .key--mod {
+      font-size: 0.8rem;
+    }
+
+    .numlock {
+      font-size: 0.66rem !important;
+    }
+
+    .num-add {
+      grid-column: 4;
+      grid-row: 2 / span 2;
+    }
+
+    .num-enter {
+      grid-column: 4;
+      grid-row: 4 / span 2;
+      padding-inline: 0.05rem !important;
+      font-size: 0.7rem !important;
+      white-space: normal !important;
+      line-height: 1.15 !important;
+    }
+
+    .num-zero {
+      grid-column: 1 / span 2;
+      grid-row: 5;
+    }
+
+    .num-decimal {
+      grid-column: 3;
+      grid-row: 5;
+    }
+
+    .keyboard-note {
+      max-width: 1100px;
+      margin: -0.2rem auto 0;
+      padding-inline: 0.35rem;
+      color: #8593a8;
+      font-size: 0.76rem;
+      line-height: 1.7;
+      text-align: center;
+    }
+
+    .keyboard-note strong {
+      color: #c4cedd;
+      font-weight: 650;
+    }
+
+    .site-footer {
+      padding-top: 0.25rem;
+      color: #667388;
+      font-size: 0.73rem;
+      text-align: center;
+      letter-spacing: 0.04em;
+    }
+
+    /* ===== 小桌面 / 平板横屏仍保留完整键盘，但收紧尺寸 ===== */
+    @media (max-width: 1180px) {
+      :root {
+        --tray-pad: 1.2rem 1.25rem 1.1rem;
+        --numpad-w: 8.5rem;
+        --arrow-w: 5.85rem;
+        --main-gap: 0.85rem;
+        --gap: 0.5rem;
+        --key-h: 2.9rem;
+        --fn-h: 2.05rem;
       }
+
       .key {
-        height: 2.6rem;
+        border-radius: 7px;
+        font-size: 0.88rem;
+      }
+
+      .key--letter { font-size: 0.94rem; }
+      .key--mod { font-size: 0.76rem; }
+      .key--fn { font-size: 0.64rem; }
+      .numpad .key { font-size: 0.8rem; }
+      .numpad .key--mod { font-size: 0.74rem; }
+      .numlock { font-size: 0.62rem !important; }
+      .num-enter { font-size: 0.66rem !important; }
+
+      .key {
+        --key-depth: 4px;
+      }
+
+      .key--fn {
+        --key-depth: 3px;
+      }
+    }
+
+    /* ===== 手机与竖屏平板：换一套精简触屏布局 ===== */
+    @media (max-width: 980px) {
+      body {
+        padding: 1.15rem 0.75rem 1.7rem;
+      }
+
+      .page {
+        gap: 1.15rem;
+      }
+
+      .hero {
+        gap: 0.7rem;
+      }
+
+      .brand {
         font-size: 0.8rem;
-        border-radius: 5px;
-      }
-      .key.small {
-        height: 2rem;
-        font-size: 0.65rem;
-      }
-      .key.letter {
-        font-size: 0.9rem;
-      }
-      .row {
-        gap: 0.4rem;
-      }
-      .numpad {
-        width: 7.5rem;
-      }
-      .numpad .key {
-        height: 2.6rem;
-      }
-      .keyboard-main {
-        gap: 0.8rem;
-      }
-      .arrow-group, .mod-left, .mod-right {
-        gap: 0.4rem;
-      }
-    }
-
-    @media (max-width: 600px) {
-      .keyboard {
-        padding: 0.6rem 0.6rem 0.5rem;
-        border-radius: 12px;
-        gap: 0.3rem;
-      }
-      .key {
-        height: 2rem;
-        font-size: 0.65rem;
-        border-radius: 4px;
-      }
-      .key.small {
-        height: 1.6rem;
-        font-size: 0.55rem;
-      }
-      .key.letter {
-        font-size: 0.75rem;
-      }
-      .row {
-        gap: 0.3rem;
-      }
-      .numpad {
-        width: 5.8rem;
-      }
-      .numpad .key {
-        height: 2rem;
-      }
-      .keyboard-main {
         gap: 0.5rem;
       }
-      .arrow-group, .mod-left, .mod-right {
-        gap: 0.3rem;
+
+      .brand-mark {
+        width: 2rem;
+        height: 2rem;
+        font-size: 0.74rem;
+      }
+
+      h1 {
+        font-size: clamp(1.78rem, 6.5vw, 2.75rem);
+        letter-spacing: -0.035em;
+      }
+
+      .lead {
+        max-width: 34rem;
+        font-size: 0.93rem;
+        line-height: 1.68;
+      }
+
+      .workspace {
+        gap: 1rem;
+      }
+
+      .type-pad {
+        max-width: 600px;
+        padding: 0.9rem 0.85rem 0.8rem;
+        border-radius: 18px;
+      }
+
+      .pad-sub {
+        display: none;
+      }
+
+      #typeArea {
+        min-height: 5.4rem;
+        padding: 0.8rem 0.85rem;
+        font-size: 1rem;
+      }
+
+      .pad-foot {
+        align-items: flex-start;
+      }
+
+      .status {
+        flex-basis: 100%;
+        order: 2;
+        font-size: 0.76rem;
+      }
+
+      .pad-actions {
+        margin-left: 0;
+      }
+
+      .desktop-keyboard {
+        display: none;
+      }
+
+      .mobile-keyboard {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        max-width: 600px;
+        padding: 10px 8px 14px;
+        border-radius: 20px;
+      }
+
+      .mobile-row {
+        display: flex;
+        gap: 4px;
+        min-width: 0;
+      }
+
+      .mobile-row .key {
+        flex: var(--units) 1 0;
+        min-width: 0;
+        height: 44px;
+        padding-inline: 0.15rem;
+        border-radius: 8px;
+        --key-depth: 3px;
+        font-size: 0.88rem;
+      }
+
+      .mobile-row .key--letter {
+        font-size: 0.95rem;
+      }
+
+      .mobile-row .key--mod {
+        font-size: 0.72rem;
+        letter-spacing: 0.005em;
+      }
+
+      .mobile-row .key--shift-toggle {
+        font-size: 0.71rem;
+      }
+
+      .mobile-row .key--backspace {
+        font-size: 1.18rem;
+        font-weight: 500;
+      }
+
+      .mobile-row .key--enter {
+        font-size: 0.76rem;
+      }
+
+      .keyboard-note {
+        max-width: 600px;
+        margin-top: -0.15rem;
+        font-size: 0.74rem;
+        text-align: left;
+        padding-inline: 0.25rem;
+      }
+    }
+
+    @media (max-width: 360px) {
+      body {
+        padding-inline: 0.5rem;
+      }
+
+      .brand-tag {
+        display: none;
+      }
+
+      .type-pad {
+        padding-inline: 0.72rem;
+      }
+
+      .mobile-keyboard {
+        padding-inline: 6px;
+      }
+
+      .mobile-row {
+        gap: 3px;
+      }
+
+      .mobile-row .key {
+        height: 42px;
+        font-size: 0.84rem;
+        border-radius: 7px;
+      }
+
+      .mobile-row .key--letter {
+        font-size: 0.9rem;
+      }
+
+      .mobile-row .key--mod {
+        font-size: 0.67rem;
+      }
+
+      .mobile-row .key--shift-toggle {
+        font-size: 0.67rem;
+      }
+
+      .mobile-row .key--enter {
+        font-size: 0.71rem;
+      }
+
+      .utility {
+        min-height: 2.25rem;
+        padding-inline: 0.7rem;
+        font-size: 0.76rem;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      .key,
+      .utility,
+      #typeArea {
+        transition-duration: 0.01ms !important;
       }
     }
   </style>
 </head>
 <body>
-
-<div class="keyboard" id="keyboard">
-  <!-- ===== F 区 ===== -->
-  <div class="row">
-    <div class="key small fn-key" data-key="Escape">Esc</div>
-    <div class="key small fn-key" data-key="F1">F1</div>
-    <div class="key small fn-key" data-key="F2">F2</div>
-    <div class="key small fn-key" data-key="F3">F3</div>
-    <div class="key small fn-key" data-key="F4">F4</div>
-    <div class="key small fn-key" data-key="F5">F5</div>
-    <div class="key small fn-key" data-key="F6">F6</div>
-    <div class="key small fn-key" data-key="F7">F7</div>
-    <div class="key small fn-key" data-key="F8">F8</div>
-    <div class="key small fn-key" data-key="F9">F9</div>
-    <div class="key small fn-key" data-key="F10">F10</div>
-    <div class="key small fn-key" data-key="F11">F11</div>
-    <div class="key small fn-key" data-key="F12">F12</div>
-    <div class="key small fn-key" data-key="PrintScreen">PrtSc</div>
-    <div class="key small fn-key" data-key="ScrollLock">ScrLk</div>
-    <div class="key small fn-key" data-key="Pause">Pause</div>
-  </div>
-
-  <!-- ===== 主键盘 + 小键盘 横向布局 ===== -->
-  <div class="keyboard-main">
-    <!-- 主键区 -->
-    <div class="main-keys">
-      <!-- 第一行：数字行 -->
-      <div class="row">
-        <div class="key" data-key="`">`</div>
-        <div class="key" data-key="1">1</div>
-        <div class="key" data-key="2">2</div>
-        <div class="key" data-key="3">3</div>
-        <div class="key" data-key="4">4</div>
-        <div class="key" data-key="5">5</div>
-        <div class="key" data-key="6">6</div>
-        <div class="key" data-key="7">7</div>
-        <div class="key" data-key="8">8</div>
-        <div class="key" data-key="9">9</div>
-        <div class="key" data-key="0">0</div>
-        <div class="key" data-key="-">-</div>
-        <div class="key" data-key="=">=</div>
-        <div class="key wide-2" data-key="Backspace">Backspace</div>
+  <div class="page">
+    <header class="hero">
+      <div class="brand" aria-label="Ww 小彭的网页，互动键盘">
+        <span class="brand-mark" aria-hidden="true">Ww</span>
+        <span class="brand-name">小彭的网页</span>
+        <span class="brand-tag">互动键盘</span>
       </div>
+      <h1>按一下，<span>真的能打字。</span></h1>
+      <p class="lead">点一点屏幕上的键帽，或者直接敲<span class="nowrap">实体键盘</span>。文字会落进试打区，嗒声也会跟着响起。</p>
+    </header>
 
-      <!-- 第二行：Tab 行 -->
-      <div class="row">
-        <div class="key wide-1-5" data-key="Tab">Tab</div>
-        <div class="key letter" data-key="Q">Q</div>
-        <div class="key letter" data-key="W">W</div>
-        <div class="key letter" data-key="E">E</div>
-        <div class="key letter" data-key="R">R</div>
-        <div class="key letter" data-key="T">T</div>
-        <div class="key letter" data-key="Y">Y</div>
-        <div class="key letter" data-key="U">U</div>
-        <div class="key letter" data-key="I">I</div>
-        <div class="key letter" data-key="O">O</div>
-        <div class="key letter" data-key="P">P</div>
-        <div class="key" data-key="[">[</div>
-        <div class="key" data-key="]">]</div>
-        <div class="key wide-1-5" data-key="\">\</div>
-      </div>
+    <main class="workspace">
+      <section class="type-pad" aria-labelledby="padTitle">
+        <div class="pad-head">
+          <div class="pad-title-wrap">
+            <label class="pad-title" id="padTitle" for="typeArea">试打区</label>
+            <span class="pad-sub">在这里看看按键的效果</span>
+          </div>
+          <span id="charCount" aria-label="已输入字符数">0 个字符</span>
+        </div>
+        <textarea id="typeArea" inputmode="none" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="点按键帽，或用实体键盘输入……" aria-describedby="statusText keyboardNote"></textarea>
+        <div class="pad-foot">
+          <p class="status" id="statusText" role="status">准备好了，随便按一个键吧。</p>
+          <div class="pad-actions">
+            <button class="utility" id="soundToggle" type="button" aria-pressed="true" aria-label="按键声音">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3.5 8.8h3.7L12 4.7v14.6l-4.8-4.1H3.5z"/>
+                <path class="sound-waves" d="M15.2 8.2a5.2 5.2 0 0 1 0 7.6M17.9 5.6a8.8 8.8 0 0 1 0 12.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                <path class="sound-slash" d="M5 4.5l14 15" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+              </svg>
+              <span id="soundLabel">声音：开</span>
+            </button>
+            <button class="utility" id="clearButton" type="button" disabled>清空</button>
+          </div>
+        </div>
+      </section>
 
-      <!-- 第三行：Caps 行 -->
-      <div class="row">
-        <div class="key wide-2" data-key="CapsLock">Caps Lock</div>
-        <div class="key letter" data-key="A">A</div>
-        <div class="key letter" data-key="S">S</div>
-        <div class="key letter" data-key="D">D</div>
-        <div class="key letter" data-key="F">F</div>
-        <div class="key letter" data-key="G">G</div>
-        <div class="key letter" data-key="H">H</div>
-        <div class="key letter" data-key="J">J</div>
-        <div class="key letter" data-key="K">K</div>
-        <div class="key letter" data-key="L">L</div>
-        <div class="key" data-key=";">;</div>
-        <div class="key" data-key="'">'</div>
-        <div class="key wide-2-25" data-key="Enter">Enter</div>
-      </div>
+      <!-- 桌面端：完整键盘 -->
+      <div class="keyboard desktop-keyboard" id="desktopKeyboard" role="group" aria-label="完整屏幕键盘">
+        <div class="fn-row" role="group" aria-label="功能键区">
+          <div class="fn-group fn-group--1">
+            <button class="key key--fn key--esc" type="button" data-code="Escape">Esc</button>
+          </div>
+          <div class="fn-group fn-group--4">
+            <button class="key key--fn" type="button" data-code="F1">F1</button>
+            <button class="key key--fn" type="button" data-code="F2">F2</button>
+            <button class="key key--fn" type="button" data-code="F3">F3</button>
+            <button class="key key--fn" type="button" data-code="F4">F4</button>
+          </div>
+          <div class="fn-group fn-group--4">
+            <button class="key key--fn" type="button" data-code="F5">F5</button>
+            <button class="key key--fn" type="button" data-code="F6">F6</button>
+            <button class="key key--fn" type="button" data-code="F7">F7</button>
+            <button class="key key--fn" type="button" data-code="F8">F8</button>
+          </div>
+          <div class="fn-group fn-group--4">
+            <button class="key key--fn" type="button" data-code="F9">F9</button>
+            <button class="key key--fn" type="button" data-code="F10">F10</button>
+            <button class="key key--fn" type="button" data-code="F11">F11</button>
+            <button class="key key--fn" type="button" data-code="F12">F12</button>
+          </div>
+          <div class="fn-group fn-group--3">
+            <button class="key key--fn" type="button" data-code="PrintScreen">PrtSc</button>
+            <button class="key key--fn" type="button" data-code="ScrollLock">ScrLk</button>
+            <button class="key key--fn" type="button" data-code="Pause">Pause</button>
+          </div>
+        </div>
 
-      <!-- 第四行：Shift 行 -->
-      <div class="row">
-        <div class="key wide-2-5" data-key="ShiftLeft">Shift</div>
-        <div class="key letter" data-key="Z">Z</div>
-        <div class="key letter" data-key="X">X</div>
-        <div class="key letter" data-key="C">C</div>
-        <div class="key letter" data-key="V">V</div>
-        <div class="key letter" data-key="B">B</div>
-        <div class="key letter" data-key="N">N</div>
-        <div class="key letter" data-key="M">M</div>
-        <div class="key" data-key=",">,</div>
-        <div class="key" data-key=".">.</div>
-        <div class="key" data-key="/">/</div>
-        <div class="key wide-2-5" data-key="ShiftRight">Shift</div>
-      </div>
+        <div class="keyboard-main">
+          <div class="main-keys" role="group" aria-label="主键区">
+            <div class="row row-number">
+              <button class="key key--alpha" type="button" data-code="Backquote" aria-label="反引号">`</button>
+              <button class="key key--alpha" type="button" data-code="Digit1">1</button>
+              <button class="key key--alpha" type="button" data-code="Digit2">2</button>
+              <button class="key key--alpha" type="button" data-code="Digit3">3</button>
+              <button class="key key--alpha" type="button" data-code="Digit4">4</button>
+              <button class="key key--alpha" type="button" data-code="Digit5">5</button>
+              <button class="key key--alpha" type="button" data-code="Digit6">6</button>
+              <button class="key key--alpha" type="button" data-code="Digit7">7</button>
+              <button class="key key--alpha" type="button" data-code="Digit8">8</button>
+              <button class="key key--alpha" type="button" data-code="Digit9">9</button>
+              <button class="key key--alpha" type="button" data-code="Digit0">0</button>
+              <button class="key key--alpha" type="button" data-code="Minus">-</button>
+              <button class="key key--alpha" type="button" data-code="Equal">=</button>
+              <button class="key key--mod unit-2" type="button" data-code="Backspace">Backspace</button>
+            </div>
 
-      <!-- 第五行：Ctrl / Win / Alt / 空格 / 方向键 等 -->
-      <div class="row">
-        <div class="key wide-1-5" data-key="ControlLeft">Ctrl</div>
-        <div class="key" data-key="MetaLeft">Win</div>
-        <div class="key wide-1-5" data-key="AltLeft">Alt</div>
-        <div class="key space" data-key="Space"> </div>
-        <div class="key wide-1-5" data-key="AltRight">Alt</div>
-        <div class="key" data-key="MetaRight">Win</div>
-        <div class="key wide-1-5" data-key="ControlRight">Ctrl</div>
-        <!-- 方向键组（嵌入在主键区右侧，为了布局紧凑） -->
-        <div class="arrow-group">
-          <div class="key" data-key="ArrowLeft">←</div>
-          <div class="key" data-key="ArrowUp">↑</div>
-          <div class="key" data-key="ArrowDown">↓</div>
-          <div class="key" data-key="ArrowRight">→</div>
+            <div class="row row-qwerty">
+              <button class="key key--mod unit-1-5" type="button" data-code="Tab">Tab</button>
+              <button class="key key--alpha key--letter" type="button" data-code="KeyQ">Q</button>
+              <button class="key key--alpha key--letter" type="button" data-code="KeyW">W</button>
+              <button class="key key--alpha key--letter" type="button" data-code="KeyE">E</button>
+              <button class="key key--alpha key--letter" type="button" data-code="KeyR">R</button>
+              <button class="key key--alpha key--letter" type="button" data-code="KeyT">T</button>
+              <button class="key key--alpha key--letter" type="button" data-code="KeyY">Y</button>
+              <button class="key key--alpha key--letter" type="button" data-code="KeyU">U</button>
+              <button class="key key--alpha key--letter" type="button" data-code="KeyI">I</button>
+              <button class="key key--alpha key--letter" type="button" data-code="KeyO">O</button>
+              <button class="key key--alpha key--letter" type="button" data-code="KeyP">P</button>
+              <button class="key key--alpha" type="button" data-code="BracketLeft" aria-label="左方括号">[</button>
+              <button class="key key--alpha" type="button" data-code="BracketRight" aria-label="右方括号">]</button>
+              <button class="key key--alpha unit-1-5" type="button" data-code="Backslash" aria-label="反斜杠">\</button>
+            </div>
+
+            <div class="row row-home">
+              <button class="key key--mod unit-1-75" type="button" data-code="CapsLock">Caps Lock</button>
+              <button class="key key--alpha key--letter" type="button" data-code="KeyA">A</button>
+              <button class="key key--alpha key--letter" type="button" data-code="KeyS">S</button>
+              <button class="key key--alpha key--letter" type="button" data-code="KeyD">D</button>
+              <button class="key key--alpha key--letter" type="button" data-code="KeyF">F</button>
+              <button class="key key--alpha key--letter" type="button" data-code="KeyG">G</button>
+              <button class="key key--alpha key--letter" type="button" data-code="KeyH">H</button>
+              <button class="key key--alpha key--letter" type="button" data-code="KeyJ">J</button>
+              <button class="key key--alpha key--letter" type="button" data-code="KeyK">K</button>
+              <button class="key key--alpha key--letter" type="button" data-code="KeyL">L</button>
+              <button class="key key--alpha" type="button" data-code="Semicolon" aria-label="分号">;</button>
+              <button class="key key--alpha" type="button" data-code="Quote" aria-label="单引号">'</button>
+              <button class="key key--accent unit-2-25" type="button" data-code="Enter">Enter</button>
+            </div>
+
+            <div class="row row-shift">
+              <button class="key key--mod unit-2-25" type="button" data-code="ShiftLeft">Shift</button>
+              <button class="key key--alpha key--letter" type="button" data-code="KeyZ">Z</button>
+              <button class="key key--alpha key--letter" type="button" data-code="KeyX">X</button>
+              <button class="key key--alpha key--letter" type="button" data-code="KeyC">C</button>
+              <button class="key key--alpha key--letter" type="button" data-code="KeyV">V</button>
+              <button class="key key--alpha key--letter" type="button" data-code="KeyB">B</button>
+              <button class="key key--alpha key--letter" type="button" data-code="KeyN">N</button>
+              <button class="key key--alpha key--letter" type="button" data-code="KeyM">M</button>
+              <button class="key key--alpha" type="button" data-code="Comma" aria-label="逗号">,</button>
+              <button class="key key--alpha" type="button" data-code="Period" aria-label="句号">.</button>
+              <button class="key key--alpha" type="button" data-code="Slash" aria-label="斜杠">/</button>
+              <button class="key key--mod unit-2-75" type="button" data-code="ShiftRight">Shift</button>
+            </div>
+
+            <div class="row row-bottom">
+              <button class="key key--mod unit-1-25" type="button" data-code="ControlLeft">Ctrl</button>
+              <button class="key key--mod unit-1-25" type="button" data-code="MetaLeft">Win</button>
+              <button class="key key--mod unit-1-25" type="button" data-code="AltLeft">Alt</button>
+              <button class="key key--alpha key--space unit-6-25" type="button" data-code="Space" aria-label="空格">&nbsp;</button>
+              <button class="key key--mod unit-1-25" type="button" data-code="AltRight">Alt</button>
+              <button class="key key--mod unit-1-25" type="button" data-code="MetaRight">Win</button>
+              <button class="key key--mod unit-1-25" type="button" data-code="ContextMenu" title="菜单键">Menu</button>
+              <button class="key key--mod unit-1-25" type="button" data-code="ControlRight">Ctrl</button>
+            </div>
+          </div>
+
+          <div class="arrow-cluster" role="group" aria-label="方向键">
+            <button class="key key--mod arrow-up" type="button" data-code="ArrowUp" aria-label="上方向键">↑</button>
+            <button class="key key--mod arrow-left" type="button" data-code="ArrowLeft" aria-label="左方向键">←</button>
+            <button class="key key--mod arrow-down" type="button" data-code="ArrowDown" aria-label="下方向键">↓</button>
+            <button class="key key--mod arrow-right" type="button" data-code="ArrowRight" aria-label="右方向键">→</button>
+          </div>
+
+          <div class="numpad" role="group" aria-label="数字小键盘">
+            <button class="key key--mod numlock" type="button" data-code="NumLock" aria-label="Num Lock，数字键盘锁定">Num</button>
+            <button class="key key--mod" type="button" data-code="NumpadDivide" aria-label="数字键盘除号">/</button>
+            <button class="key key--mod" type="button" data-code="NumpadMultiply" aria-label="数字键盘乘号">*</button>
+            <button class="key key--mod" type="button" data-code="NumpadSubtract" aria-label="数字键盘减号">-</button>
+
+            <button class="key key--alpha" type="button" data-code="Numpad7">7</button>
+            <button class="key key--alpha" type="button" data-code="Numpad8">8</button>
+            <button class="key key--alpha" type="button" data-code="Numpad9">9</button>
+            <button class="key key--mod num-add" type="button" data-code="NumpadAdd" aria-label="数字键盘加号">+</button>
+
+            <button class="key key--alpha" type="button" data-code="Numpad4">4</button>
+            <button class="key key--alpha" type="button" data-code="Numpad5">5</button>
+            <button class="key key--alpha" type="button" data-code="Numpad6">6</button>
+
+            <button class="key key--alpha" type="button" data-code="Numpad1">1</button>
+            <button class="key key--alpha" type="button" data-code="Numpad2">2</button>
+            <button class="key key--alpha" type="button" data-code="Numpad3">3</button>
+            <button class="key key--accent num-enter" type="button" data-code="NumpadEnter">Enter</button>
+
+            <button class="key key--alpha num-zero" type="button" data-code="Numpad0">0</button>
+            <button class="key key--alpha num-decimal" type="button" data-code="NumpadDecimal">.</button>
+          </div>
         </div>
       </div>
-    </div>
 
-    <!-- 小键盘区 -->
-    <div class="numpad">
-      <div class="row">
-        <div class="key small" data-key="NumLock">Num</div>
-        <div class="key small" data-key="NumpadDivide">/</div>
-        <div class="key small" data-key="NumpadMultiply">*</div>
-        <div class="key small" data-key="NumpadSubtract">-</div>
+      <!-- 手机/触屏：只保留常用输入键，不再把它们压成细条 -->
+      <div class="keyboard mobile-keyboard" id="mobileKeyboard" role="group" aria-label="触屏精简键盘">
+        <div class="mobile-row" role="group" aria-label="数字键">
+          <button class="key key--alpha" type="button" data-code="Digit1">1</button>
+          <button class="key key--alpha" type="button" data-code="Digit2">2</button>
+          <button class="key key--alpha" type="button" data-code="Digit3">3</button>
+          <button class="key key--alpha" type="button" data-code="Digit4">4</button>
+          <button class="key key--alpha" type="button" data-code="Digit5">5</button>
+          <button class="key key--alpha" type="button" data-code="Digit6">6</button>
+          <button class="key key--alpha" type="button" data-code="Digit7">7</button>
+          <button class="key key--alpha" type="button" data-code="Digit8">8</button>
+          <button class="key key--alpha" type="button" data-code="Digit9">9</button>
+          <button class="key key--alpha" type="button" data-code="Digit0">0</button>
+        </div>
+
+        <div class="mobile-row" role="group" aria-label="QWERTY 字母上行">
+          <button class="key key--alpha key--letter" type="button" data-code="KeyQ">Q</button>
+          <button class="key key--alpha key--letter" type="button" data-code="KeyW">W</button>
+          <button class="key key--alpha key--letter" type="button" data-code="KeyE">E</button>
+          <button class="key key--alpha key--letter" type="button" data-code="KeyR">R</button>
+          <button class="key key--alpha key--letter" type="button" data-code="KeyT">T</button>
+          <button class="key key--alpha key--letter" type="button" data-code="KeyY">Y</button>
+          <button class="key key--alpha key--letter" type="button" data-code="KeyU">U</button>
+          <button class="key key--alpha key--letter" type="button" data-code="KeyI">I</button>
+          <button class="key key--alpha key--letter" type="button" data-code="KeyO">O</button>
+          <button class="key key--alpha key--letter" type="button" data-code="KeyP">P</button>
+        </div>
+
+        <div class="mobile-row" role="group" aria-label="QWERTY 字母中行">
+          <button class="key key--alpha key--letter" type="button" data-code="KeyA">A</button>
+          <button class="key key--alpha key--letter" type="button" data-code="KeyS">S</button>
+          <button class="key key--alpha key--letter" type="button" data-code="KeyD">D</button>
+          <button class="key key--alpha key--letter" type="button" data-code="KeyF">F</button>
+          <button class="key key--alpha key--letter" type="button" data-code="KeyG">G</button>
+          <button class="key key--alpha key--letter" type="button" data-code="KeyH">H</button>
+          <button class="key key--alpha key--letter" type="button" data-code="KeyJ">J</button>
+          <button class="key key--alpha key--letter" type="button" data-code="KeyK">K</button>
+          <button class="key key--alpha key--letter" type="button" data-code="KeyL">L</button>
+          <button class="key key--accent key--enter unit-1-6" type="button" data-code="Enter" aria-label="换行">换行</button>
+        </div>
+
+        <div class="mobile-row" role="group" aria-label="Shift、字母下行和退格">
+          <button class="key key--mod key--shift-toggle unit-1-6" type="button" data-code="ShiftLeft" aria-label="Shift，点按保持一次" aria-pressed="false">Shift</button>
+          <button class="key key--alpha key--letter" type="button" data-code="KeyZ">Z</button>
+          <button class="key key--alpha key--letter" type="button" data-code="KeyX">X</button>
+          <button class="key key--alpha key--letter" type="button" data-code="KeyC">C</button>
+          <button class="key key--alpha key--letter" type="button" data-code="KeyV">V</button>
+          <button class="key key--alpha key--letter" type="button" data-code="KeyB">B</button>
+          <button class="key key--alpha key--letter" type="button" data-code="KeyN">N</button>
+          <button class="key key--alpha key--letter" type="button" data-code="KeyM">M</button>
+          <button class="key key--mod key--backspace unit-1-7" type="button" data-code="Backspace" aria-label="退格">⌫</button>
+        </div>
+
+        <div class="mobile-row" role="group" aria-label="标点与空格">
+          <button class="key key--alpha" type="button" data-code="Comma" aria-label="逗号">,</button>
+          <button class="key key--alpha key--space unit-5" type="button" data-code="Space" aria-label="空格">&nbsp;</button>
+          <button class="key key--alpha" type="button" data-code="Period" aria-label="句号">.</button>
+        </div>
       </div>
-      <div class="row">
-        <div class="key" data-key="Numpad7">7</div>
-        <div class="key" data-key="Numpad8">8</div>
-        <div class="key" data-key="Numpad9">9</div>
-        <div class="key" data-key="NumpadAdd" style="grid-row: span 2; height: auto; display:flex; align-items:center;">+</div>
-      </div>
-      <div class="row">
-        <div class="key" data-key="Numpad4">4</div>
-        <div class="key" data-key="Numpad5">5</div>
-        <div class="key" data-key="Numpad6">6</div>
-        <!-- 加号跨行，这里留空 -->
-      </div>
-      <div class="row">
-        <div class="key" data-key="Numpad1">1</div>
-        <div class="key" data-key="Numpad2">2</div>
-        <div class="key" data-key="Numpad3">3</div>
-        <div class="key" data-key="NumpadEnter" style="grid-row: span 2; height: auto; display:flex; align-items:center;">Enter</div>
-      </div>
-      <div class="row">
-        <div class="key wide-2" data-key="Numpad0">0</div>
-        <div class="key" data-key="NumpadDecimal">.</div>
-        <!-- 回车跨行，留空 -->
-      </div>
-    </div>
+
+      <p class="keyboard-note" id="keyboardNote">
+        <strong>怎么玩：</strong>字母、数字、符号和常用编辑键都能真的输入。Shift 点一下可保持一次，Caps Lock、Ctrl 和数字键盘锁点一下会保持状态。F 区与 Alt / Win 等系统功能键只演示手感，手机上会自动收起不常用的按键。
+      </p>
+    </main>
+
+    <footer class="site-footer">Ww 小彭的网页 · 一块会出声的互动键盘</footer>
   </div>
-</div>
 
-<script>
-  (function() {
-    const keyboard = document.getElementById('keyboard');
+  <script>
+    (function () {
+      'use strict';
 
-    // ===== Web Audio 轻量嗒声 =====
-    let audioCtx = null;
+      const typeArea = document.getElementById('typeArea');
+      const statusEl = document.getElementById('statusText');
+      const charCount = document.getElementById('charCount');
+      const soundToggle = document.getElementById('soundToggle');
+      const soundLabel = document.getElementById('soundLabel');
+      const clearButton = document.getElementById('clearButton');
+      const keyButtons = Array.from(document.querySelectorAll('button.key[data-code]'));
 
-    function initAudio() {
-      if (!audioCtx) {
-        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const buttonsByCode = new Map();
+      keyButtons.forEach((button) => {
+        const code = button.dataset.code;
+        if (!buttonsByCode.has(code)) buttonsByCode.set(code, []);
+        buttonsByCode.get(code).push(button);
+      });
+
+      const DEFAULT_STATUS = '准备好了，随便按一个键吧。';
+      const STORAGE_KEY = 'ww-keyboard-sound';
+      const SHIFT_CODES = ['ShiftLeft', 'ShiftRight'];
+      const CTRL_CODES = ['ControlLeft', 'ControlRight'];
+      const ALT_CODES = ['AltLeft', 'AltRight'];
+      const META_CODES = ['MetaLeft', 'MetaRight'];
+      const MODIFIER_CODES = new Set([
+        ...SHIFT_CODES, ...CTRL_CODES, ...ALT_CODES, ...META_CODES,
+        'CapsLock', 'NumLock', 'ContextMenu'
+      ]);
+      const DEMO_ONLY_CODES = new Set([
+        'F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'F9', 'F10', 'F11', 'F12',
+        'PrintScreen', 'ScrollLock', 'Pause'
+      ]);
+
+      let stickyShift = false;
+      let stickyCtrl = false;
+      let capsOn = false;
+      let numLockOn = true;
+
+      function setStatus(message) {
+        statusEl.textContent = message;
       }
-      if (audioCtx.state === 'suspended') {
-        audioCtx.resume();
-      }
-      return audioCtx;
-    }
 
-    function playClickSound() {
+      /* ===== 声音 ===== */
+      let soundEnabled = true;
       try {
-        const ctx = initAudio();
-        const now = ctx.currentTime;
+        if (window.localStorage.getItem(STORAGE_KEY) === 'off') soundEnabled = false;
+      } catch (error) {
+        /* 本地文件或隐私模式下禁用存储时，使用默认值即可 */
+      }
 
-        // 主振荡器：高频短促
-        const osc1 = ctx.createOscillator();
-        osc1.type = 'sine';
-        osc1.frequency.setValueAtTime(1400, now);
-        osc1.frequency.exponentialRampToValueAtTime(500, now + 0.035);
+      let audioCtx = null;
+      let noiseBuffer = null;
 
-        // 第二振荡器：低频木质
-        const osc2 = ctx.createOscillator();
-        osc2.type = 'triangle';
-        osc2.frequency.setValueAtTime(320, now);
-        osc2.frequency.exponentialRampToValueAtTime(160, now + 0.045);
-
-        const gain1 = ctx.createGain();
-        const gain2 = ctx.createGain();
-
-        // 音量很轻
-        gain1.gain.setValueAtTime(0.035, now);
-        gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
-
-        gain2.gain.setValueAtTime(0.02, now);
-        gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
-
-        // 短促噪声模拟接触感
-        const bufferSize = ctx.sampleRate * 0.025;
-        const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
-        const data = buffer.getChannelData(0);
-        for (let i = 0; i < bufferSize; i++) {
-          const env = Math.exp(-i / (bufferSize * 0.25));
-          data[i] = (Math.random() * 2 - 1) * env * 0.07;
+      function initAudio() {
+        if (!audioCtx) {
+          const AudioCtor = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtor) return null;
+          audioCtx = new AudioCtor();
         }
-        const noiseSource = ctx.createBufferSource();
-        noiseSource.buffer = buffer;
-
-        const noiseGain = ctx.createGain();
-        noiseGain.gain.setValueAtTime(0.012, now);
-        noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
-
-        // 连接
-        osc1.connect(gain1);
-        osc2.connect(gain2);
-        gain1.connect(ctx.destination);
-        gain2.connect(ctx.destination);
-        noiseSource.connect(noiseGain);
-        noiseGain.connect(ctx.destination);
-
-        // 启动与停止
-        osc1.start(now);
-        osc2.start(now);
-        noiseSource.start(now);
-        osc1.stop(now + 0.09);
-        osc2.stop(now + 0.09);
-        noiseSource.stop(now + 0.055);
-      } catch (e) {
-        // 静默失败
-      }
-    }
-
-    // ===== 事件委托：所有按键点击 =====
-    keyboard.addEventListener('click', (e) => {
-      const keyEl = e.target.closest('.key');
-      if (!keyEl) return;
-      playClickSound();
-    });
-
-    // ===== 键盘物理按键映射（可选，让真实键盘也能触发视觉+声音） =====
-    // 建立一个 code -> 元素 的映射
-    const keyMap = new Map();
-    document.querySelectorAll('.key[data-key]').forEach(el => {
-      const code = el.getAttribute('data-key');
-      if (code) keyMap.set(code, el);
-    });
-
-    // 监听真实键盘事件
-    window.addEventListener('keydown', (e) => {
-      // 防止重复触发（长按）
-      if (e.repeat) return;
-
-      let code = e.code;
-      // 特殊处理: 数字键盘的 key 和 code 可能不同
-      // 大部分情况 code 如 'KeyA'，但我们 data-key 存的是 'A'
-      // 做一层转换
-      let dataKey = null;
-      if (code.startsWith('Key')) {
-        dataKey = code.slice(3); // 'KeyA' -> 'A'
-      } else if (code.startsWith('Digit')) {
-        dataKey = code.slice(5); // 'Digit1' -> '1'
-      } else if (code.startsWith('Numpad')) {
-        dataKey = code; // Numpad0 等直接匹配
-      } else {
-        // 特殊键
-        const specialMap = {
-          'Space': 'Space',
-          'Enter': 'Enter',
-          'Backspace': 'Backspace',
-          'Tab': 'Tab',
-          'ShiftLeft': 'ShiftLeft',
-          'ShiftRight': 'ShiftRight',
-          'ControlLeft': 'ControlLeft',
-          'ControlRight': 'ControlRight',
-          'AltLeft': 'AltLeft',
-          'AltRight': 'AltRight',
-          'MetaLeft': 'MetaLeft',
-          'MetaRight': 'MetaRight',
-          'CapsLock': 'CapsLock',
-          'Escape': 'Escape',
-          'ArrowLeft': 'ArrowLeft',
-          'ArrowUp': 'ArrowUp',
-          'ArrowDown': 'ArrowDown',
-          'ArrowRight': 'ArrowRight',
-          'F1': 'F1', 'F2': 'F2', 'F3': 'F3', 'F4': 'F4',
-          'F5': 'F5', 'F6': 'F6', 'F7': 'F7', 'F8': 'F8',
-          'F9': 'F9', 'F10': 'F10', 'F11': 'F11', 'F12': 'F12',
-          'PrintScreen': 'PrintScreen',
-          'ScrollLock': 'ScrollLock',
-          'Pause': 'Pause',
-          'Minus': '-',
-          'Equal': '=',
-          'BracketLeft': '[',
-          'BracketRight': ']',
-          'Backslash': '\\',
-          'Semicolon': ';',
-          'Quote': "'",
-          'Comma': ',',
-          'Period': '.',
-          'Slash': '/',
-          'Backquote': '`',
-          'NumLock': 'NumLock',
-          'NumpadDivide': 'NumpadDivide',
-          'NumpadMultiply': 'NumpadMultiply',
-          'NumpadSubtract': 'NumpadSubtract',
-          'NumpadAdd': 'NumpadAdd',
-          'NumpadEnter': 'NumpadEnter',
-          'NumpadDecimal': 'NumpadDecimal'
-        };
-        dataKey = specialMap[code] || null;
+        if (audioCtx.state === 'suspended') {
+          const resuming = audioCtx.resume();
+          if (resuming && typeof resuming.catch === 'function') resuming.catch(function () {});
+        }
+        return audioCtx;
       }
 
-      if (!dataKey) return;
-      const keyEl = keyMap.get(dataKey);
-      if (!keyEl) return;
-
-      // 播放声音
-      playClickSound();
-
-      // 视觉按压
-      keyEl.classList.add('pressed');
-      setTimeout(() => {
-        keyEl.classList.remove('pressed');
-      }, 120);
-    });
-
-    // 阻止空格键滚动页面（当键盘可见时）
-    window.addEventListener('keydown', (e) => {
-      if (e.code === 'Space' && !e.target.matches('input, textarea')) {
-        e.preventDefault();
+      function getNoiseBuffer(ctx) {
+        if (noiseBuffer) return noiseBuffer;
+        const length = Math.floor(ctx.sampleRate * 0.025);
+        noiseBuffer = ctx.createBuffer(1, length, ctx.sampleRate);
+        const data = noiseBuffer.getChannelData(0);
+        for (let i = 0; i < length; i++) {
+          const envelope = Math.exp(-i / (length * 0.25));
+          data[i] = (Math.random() * 2 - 1) * envelope * 0.07;
+        }
+        return noiseBuffer;
       }
-    });
-  })();
-</script>
 
+      function playClickSound() {
+        if (!soundEnabled) return;
+        try {
+          const ctx = initAudio();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+
+          const osc1 = ctx.createOscillator();
+          osc1.type = 'sine';
+          osc1.frequency.setValueAtTime(1400, now);
+          osc1.frequency.exponentialRampToValueAtTime(500, now + 0.035);
+
+          const osc2 = ctx.createOscillator();
+          osc2.type = 'triangle';
+          osc2.frequency.setValueAtTime(320, now);
+          osc2.frequency.exponentialRampToValueAtTime(160, now + 0.045);
+
+          const gain1 = ctx.createGain();
+          const gain2 = ctx.createGain();
+          gain1.gain.setValueAtTime(0.035, now);
+          gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
+          gain2.gain.setValueAtTime(0.02, now);
+          gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+
+          const noiseSource = ctx.createBufferSource();
+          noiseSource.buffer = getNoiseBuffer(ctx);
+          const noiseGain = ctx.createGain();
+          noiseGain.gain.setValueAtTime(0.012, now);
+          noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+
+          osc1.connect(gain1);
+          osc2.connect(gain2);
+          gain1.connect(ctx.destination);
+          gain2.connect(ctx.destination);
+          noiseSource.connect(noiseGain);
+          noiseGain.connect(ctx.destination);
+
+          osc1.start(now);
+          osc2.start(now);
+          noiseSource.start(now);
+          osc1.stop(now + 0.09);
+          osc2.stop(now + 0.09);
+          noiseSource.stop(now + 0.055);
+        } catch (error) {
+          /* 浏览器禁用音频时，输入功能仍然正常 */
+        }
+      }
+
+      function updateSoundUI() {
+        soundToggle.setAttribute('aria-pressed', String(soundEnabled));
+        soundLabel.textContent = soundEnabled ? '声音：开' : '声音：关';
+      }
+
+      soundToggle.addEventListener('click', function () {
+        soundEnabled = !soundEnabled;
+        try {
+          window.localStorage.setItem(STORAGE_KEY, soundEnabled ? 'on' : 'off');
+        } catch (error) {
+          /* 存储不可用时只改变本次页面状态 */
+        }
+        updateSoundUI();
+        if (soundEnabled) {
+          playClickSound();
+          setStatus('声音已开启。');
+        } else {
+          setStatus('已静音，仍然可以继续打字。');
+        }
+      });
+
+      /* ===== 键帽反馈 ===== */
+      const flashTimers = new Map();
+
+      function clearFlashTimer(code) {
+        const timer = flashTimers.get(code);
+        if (timer) {
+          window.clearTimeout(timer);
+          flashTimers.delete(code);
+        }
+      }
+
+      function setPressedState(code, pressed) {
+        const buttons = buttonsByCode.get(code);
+        if (!buttons) return;
+        buttons.forEach(function (button) {
+          button.classList.toggle('pressed', pressed);
+        });
+      }
+
+      function pressPhysical(code) {
+        clearFlashTimer(code);
+        setPressedState(code, true);
+      }
+
+      function releasePhysical(code) {
+        setPressedState(code, false);
+      }
+
+      function flash(code) {
+        clearFlashTimer(code);
+        setPressedState(code, true);
+        const timer = window.setTimeout(function () {
+          setPressedState(code, false);
+          flashTimers.delete(code);
+        }, 140);
+        flashTimers.set(code, timer);
+      }
+
+      function refreshModifiers() {
+        SHIFT_CODES.forEach(function (code) {
+          const buttons = buttonsByCode.get(code);
+          if (!buttons) return;
+          buttons.forEach(function (button) {
+            button.classList.toggle('active', stickyShift);
+            button.setAttribute('aria-pressed', String(stickyShift));
+          });
+        });
+
+        CTRL_CODES.forEach(function (code) {
+          const buttons = buttonsByCode.get(code);
+          if (!buttons) return;
+          buttons.forEach(function (button) {
+            button.classList.toggle('active', stickyCtrl);
+            button.setAttribute('aria-pressed', String(stickyCtrl));
+          });
+        });
+
+        const capsButtons = buttonsByCode.get('CapsLock') || [];
+        capsButtons.forEach(function (button) {
+          button.classList.toggle('active', capsOn);
+          button.setAttribute('aria-pressed', String(capsOn));
+        });
+
+        const numButtons = buttonsByCode.get('NumLock') || [];
+        numButtons.forEach(function (button) {
+          button.classList.toggle('active', numLockOn);
+          button.setAttribute('aria-pressed', String(numLockOn));
+        });
+      }
+
+      /* ===== 试打区：原生编辑命令 + 兼容回退 ===== */
+      function updateStats() {
+        const count = typeArea.value.length;
+        charCount.textContent = count + ' 个字符';
+        clearButton.disabled = count === 0;
+      }
+
+      function focusArea() {
+        if (document.activeElement !== typeArea) {
+          typeArea.focus({ preventScroll: true });
+        }
+      }
+
+      function dispatchInputEvent() {
+        typeArea.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+
+      function insertText(text) {
+        if (!text) return;
+        focusArea();
+        let done = false;
+        try {
+          done = document.execCommand('insertText', false, text);
+        } catch (error) {
+          done = false;
+        }
+        if (!done) {
+          const start = typeArea.selectionStart;
+          const end = typeArea.selectionEnd;
+          typeArea.setRangeText(text, start, end, 'end');
+          dispatchInputEvent();
+        }
+        updateStats();
+      }
+
+      function deleteBackward() {
+        focusArea();
+        const start = typeArea.selectionStart;
+        const end = typeArea.selectionEnd;
+        if (start === 0 && end === 0) return false;
+
+        let done = false;
+        if (start !== end) {
+          try {
+            done = document.execCommand('delete', false, null);
+          } catch (error) {
+            done = false;
+          }
+        }
+        if (!done) {
+          let from = start;
+          if (start === end) {
+            from = start - 1;
+            const value = typeArea.value;
+            if (from > 0 && /[\uDC00-\uDFFF]/.test(value[start]) && /[\uD800-\uDBFF]/.test(value[from - 1])) {
+              from -= 1;
+            }
+          }
+          typeArea.setRangeText('', from, end, 'end');
+          dispatchInputEvent();
+        }
+        updateStats();
+        return true;
+      }
+
+      function deleteForward() {
+        focusArea();
+        const start = typeArea.selectionStart;
+        const end = typeArea.selectionEnd;
+        const value = typeArea.value;
+        if (start === value.length && end === value.length) return false;
+
+        let done = false;
+        if (start !== end) {
+          try {
+            done = document.execCommand('forwardDelete', false, null);
+          } catch (error) {
+            done = false;
+          }
+        }
+        if (!done) {
+          let to = end;
+          if (start === end) {
+            to = end + 1;
+            if (to < value.length && /[\uD800-\uDBFF]/.test(value[end]) && /[\uDC00-\uDFFF]/.test(value[to])) {
+              to += 1;
+            }
+          }
+          typeArea.setRangeText('', start, to, 'start');
+          dispatchInputEvent();
+        }
+        updateStats();
+        return true;
+      }
+
+      function getAnchorAndFocus() {
+        const start = typeArea.selectionStart;
+        const end = typeArea.selectionEnd;
+        if (typeArea.selectionDirection === 'backward') return { anchor: end, focus: start };
+        return { anchor: start, focus: end };
+      }
+
+      function applyCaret(anchor, focus) {
+        if (anchor <= focus) typeArea.setSelectionRange(anchor, focus, 'forward');
+        else typeArea.setSelectionRange(focus, anchor, 'backward');
+      }
+
+      function lineStartAt(value, position) {
+        if (position <= 0) return 0;
+        return value.lastIndexOf('\n', position - 1) + 1;
+      }
+
+      function lineEndAt(value, position) {
+        const index = value.indexOf('\n', position);
+        return index === -1 ? value.length : index;
+      }
+
+      function moveHorizontal(direction, extend) {
+        focusArea();
+        const length = typeArea.value.length;
+        const selection = getAnchorAndFocus();
+        if (!extend) {
+          if (typeArea.selectionStart !== typeArea.selectionEnd) {
+            const target = direction < 0 ? typeArea.selectionStart : typeArea.selectionEnd;
+            typeArea.setSelectionRange(target, target);
+            return true;
+          }
+          const target = Math.max(0, Math.min(length, typeArea.selectionStart + direction));
+          typeArea.setSelectionRange(target, target);
+          return true;
+        }
+        const nextFocus = Math.max(0, Math.min(length, selection.focus + direction));
+        applyCaret(selection.anchor, nextFocus);
+        return true;
+      }
+
+      function moveVertical(direction, extend) {
+        focusArea();
+        const value = typeArea.value;
+        const selection = getAnchorAndFocus();
+        const start = lineStartAt(value, selection.focus);
+        const end = lineEndAt(value, selection.focus);
+        const column = selection.focus - start;
+        let target = selection.focus;
+
+        if (direction < 0) {
+          if (start === 0) {
+            if (!extend) typeArea.setSelectionRange(selection.focus, selection.focus);
+            return true;
+          }
+          const previousEnd = start - 1;
+          const previousStart = lineStartAt(value, previousEnd);
+          target = previousStart + Math.min(column, previousEnd - previousStart);
+        } else {
+          if (end === value.length) {
+            if (!extend) typeArea.setSelectionRange(selection.focus, selection.focus);
+            return true;
+          }
+          const nextStart = end + 1;
+          const nextEnd = lineEndAt(value, nextStart);
+          target = nextStart + Math.min(column, nextEnd - nextStart);
+        }
+
+        if (extend) applyCaret(selection.anchor, target);
+        else typeArea.setSelectionRange(target, target);
+        return true;
+      }
+
+      function moveToLineEdge(edge, extend) {
+        focusArea();
+        const value = typeArea.value;
+        const selection = getAnchorAndFocus();
+        const target = edge === 'start'
+          ? lineStartAt(value, selection.focus)
+          : lineEndAt(value, selection.focus);
+        if (extend) applyCaret(selection.anchor, target);
+        else typeArea.setSelectionRange(target, target);
+        return true;
+      }
+
+      function moveToDocumentEdge(edge, extend) {
+        focusArea();
+        const target = edge === 'start' ? 0 : typeArea.value.length;
+        if (extend) {
+          const selection = getAnchorAndFocus();
+          applyCaret(selection.anchor, target);
+        } else {
+          typeArea.setSelectionRange(target, target);
+        }
+        return true;
+      }
+
+      function moveCaret(code, extend) {
+        switch (code) {
+          case 'ArrowLeft': return moveHorizontal(-1, extend);
+          case 'ArrowRight': return moveHorizontal(1, extend);
+          case 'ArrowUp': return moveVertical(-1, extend);
+          case 'ArrowDown': return moveVertical(1, extend);
+          case 'Home': return moveToLineEdge('start', extend);
+          case 'End': return moveToLineEdge('end', extend);
+          case 'PageUp': return moveToDocumentEdge('start', extend);
+          case 'PageDown': return moveToDocumentEdge('end', extend);
+          default: return false;
+        }
+      }
+
+      /* ===== 虚拟键帽对应的文字与动作 ===== */
+      const SHIFTED_DIGITS = { 1: '!', 2: '@', 3: '#', 4: '$', 5: '%', 6: '^', 7: '&', 8: '*', 9: '(', 0: ')' };
+      const PRINTABLE_PAIRS = {
+        Backquote: ['`', '~'],
+        Minus: ['-', '_'],
+        Equal: ['=', '+'],
+        BracketLeft: ['[', '{'],
+        BracketRight: [']', '}'],
+        Backslash: ['\\', '|'],
+        Semicolon: [';', ':'],
+        Quote: ["'", '"'],
+        Comma: [',', '<'],
+        Period: ['.', '>'],
+        Slash: ['/', '?'],
+        Space: [' ', ' '],
+        NumpadDivide: ['/', '/'],
+        NumpadMultiply: ['*', '*'],
+        NumpadSubtract: ['-', '-'],
+        NumpadAdd: ['+', '+'],
+        NumpadDecimal: ['.', '.']
+      };
+
+      const NUMPAD_NAV = {
+        Numpad7: 'Home',
+        Numpad8: 'ArrowUp',
+        Numpad9: 'PageUp',
+        Numpad4: 'ArrowLeft',
+        Numpad6: 'ArrowRight',
+        Numpad1: 'End',
+        Numpad2: 'ArrowDown',
+        Numpad3: 'PageDown',
+        NumpadDecimal: 'Delete'
+      };
+
+      function textForCode(code, shift) {
+        if (/^Key[A-Z]$/.test(code)) {
+          const letter = code.charAt(3).toLowerCase();
+          return (shift !== capsOn) ? letter.toUpperCase() : letter;
+        }
+        if (/^Digit[0-9]$/.test(code)) {
+          const digit = code.slice(5);
+          return shift ? SHIFTED_DIGITS[digit] : digit;
+        }
+        if (/^Numpad[0-9]$/.test(code)) {
+          if (!numLockOn) return null;
+          return code.slice(6);
+        }
+        const pair = PRINTABLE_PAIRS[code];
+        if (pair) return pair[shift ? 1 : 0];
+        return null;
+      }
+
+      function isSelfStartingCharacter(code) {
+        if (code === 'Space') return false;
+        if (code === 'NumpadDecimal' && !numLockOn) return false;
+        if (/^Numpad[0-9]$/.test(code) && !numLockOn) return false;
+        return textForCode(code, false) !== null;
+      }
+
+      function shortLabel(code) {
+        if (/^Key[A-Z]$/.test(code)) return code.charAt(3);
+        if (/^Digit[0-9]$/.test(code)) return code.slice(5);
+        const buttons = buttonsByCode.get(code);
+        if (buttons && buttons.length) {
+          const label = buttons[0].getAttribute('aria-label') || buttons[0].textContent.trim();
+          if (label) return label;
+        }
+        return code;
+      }
+
+      // 返回 true 表示这次按键已处理；返回值也用于决定是否消费一次性 Shift
+      function performVirtualKey(code, options) {
+        const shift = Boolean(options && options.shift);
+        const extend = shift;
+
+        if (code === 'Backspace') return deleteBackward();
+        if (code === 'Delete') return deleteForward();
+        if (code === 'Tab') { insertText('\t'); return true; }
+        if (code === 'Enter' || code === 'NumpadEnter') { insertText('\n'); return true; }
+        if (code === 'ArrowLeft' || code === 'ArrowRight' || code === 'ArrowUp' || code === 'ArrowDown') {
+          return moveCaret(code, extend);
+        }
+
+        if (/^Numpad/.test(code) && !numLockOn) {
+          const navigation = NUMPAD_NAV[code];
+          if (!navigation) {
+            setStatus('Num Lock 已关闭：小键盘的数字键已切换为导航键。');
+            return false;
+          }
+          if (navigation === 'Delete') return deleteForward();
+          return moveCaret(navigation, extend);
+        }
+
+        const text = textForCode(code, shift);
+        if (text !== null) {
+          insertText(text);
+          return true;
+        }
+
+        if (code === 'Escape') {
+          typeArea.blur();
+          setStatus('已离开试打区，点一下输入框或者再敲一个字符就能继续。');
+          return false;
+        }
+
+        if (DEMO_ONLY_CODES.has(code)) {
+          setStatus(shortLabel(code) + ' 是演示键，只播放声音，不输入字符。');
+          return false;
+        }
+
+        if (code === 'ContextMenu') {
+          setStatus('菜单键在这里只演示按压手感。');
+          return false;
+        }
+
+        return false;
+      }
+
+      /* ===== 屏幕上的 Ctrl 组合键 ===== */
+      function runCtrlShortcut(code) {
+        focusArea();
+        switch (code) {
+          case 'KeyA':
+            typeArea.select();
+            setStatus('已全选试打区的文字。');
+            return true;
+          case 'KeyC': {
+            let done = false;
+            try { done = document.execCommand('copy', false, null); } catch (error) { done = false; }
+            setStatus(done ? '已复制选中的文字。' : '没有可复制的选中文字，先按 Ctrl + A 全选试试。');
+            return true;
+          }
+          case 'KeyX': {
+            let done = false;
+            try { done = document.execCommand('cut', false, null); } catch (error) { done = false; }
+            updateStats();
+            setStatus(done ? '已剪切选中的文字。' : '没有可剪切的选中文字，先按 Ctrl + A 全选试试。');
+            return true;
+          }
+          case 'KeyZ': {
+            let done = false;
+            try { done = document.execCommand('undo', false, null); } catch (error) { done = false; }
+            updateStats();
+            setStatus(done ? '已撤销上一步输入。' : '没有可以撤销的输入。');
+            return true;
+          }
+          case 'KeyY': {
+            let done = false;
+            try { done = document.execCommand('redo', false, null); } catch (error) { done = false; }
+            updateStats();
+            setStatus(done ? '已重做刚才的输入。' : '没有可以重做的输入。');
+            return true;
+          }
+          case 'KeyV': {
+            if (navigator.clipboard && typeof navigator.clipboard.readText === 'function') {
+              navigator.clipboard.readText().then(function (text) {
+                if (text) {
+                  insertText(text);
+                  setStatus('已粘贴剪贴板里的文字。');
+                } else {
+                  setStatus('剪贴板里没有可粘贴的文字。');
+                }
+              }).catch(function () {
+                setStatus('浏览器没有允许读取剪贴板，请直接用实体键盘按 Ctrl + V。');
+              });
+            } else {
+              setStatus('这个浏览器不支持屏幕粘贴，请直接用实体键盘按 Ctrl + V。');
+            }
+            return true;
+          }
+          default:
+            setStatus('Ctrl + ' + shortLabel(code) + ' 在这个试打区里没有对应操作。');
+            return true;
+        }
+      }
+
+      function activateVirtualKey(code) {
+        if (code === 'ShiftLeft' || code === 'ShiftRight') {
+          stickyShift = !stickyShift;
+          refreshModifiers();
+          setStatus(stickyShift ? 'Shift 已保持：再点一个键，就输入大写或上档符号。' : 'Shift 已松开。');
+          return;
+        }
+        if (code === 'CapsLock') {
+          capsOn = !capsOn;
+          refreshModifiers();
+          setStatus(capsOn ? '大写锁定已开启：点字母会输入大写。' : '大写锁定已关闭。');
+          return;
+        }
+        if (code === 'NumLock') {
+          numLockOn = !numLockOn;
+          refreshModifiers();
+          setStatus(numLockOn ? 'Num Lock 已开启：数字小键盘可以输入数字。' : 'Num Lock 已关闭：小键盘数字键会切换为方向与编辑键。');
+          return;
+        }
+        if (code === 'ControlLeft' || code === 'ControlRight') {
+          stickyCtrl = !stickyCtrl;
+          refreshModifiers();
+          setStatus(stickyCtrl ? 'Ctrl 已保持：再点一个键，例如 A 全选、C 复制、V 粘贴、Z 撤销。' : 'Ctrl 已松开。');
+          return;
+        }
+        if (ALT_CODES.includes(code) || META_CODES.includes(code)) {
+          if (stickyCtrl) {
+            stickyCtrl = false;
+            refreshModifiers();
+            setStatus('Alt / Win 系统组合键由操作系统保留，屏幕键盘只演示手感。');
+          } else {
+            setStatus(shortLabel(code) + ' 属于系统功能键，这里只演示按压手感。');
+          }
+          return;
+        }
+        if (code === 'ContextMenu') {
+          if (stickyCtrl) {
+            stickyCtrl = false;
+            refreshModifiers();
+          }
+          setStatus('菜单键在这里只演示按压手感。');
+          return;
+        }
+
+        if (stickyCtrl) {
+          stickyCtrl = false;
+          refreshModifiers();
+          runCtrlShortcut(code);
+          return;
+        }
+
+        const hadShift = stickyShift;
+        const handled = performVirtualKey(code, { shift: stickyShift });
+        if (handled && stickyShift) {
+          stickyShift = false;
+          refreshModifiers();
+          setStatus(hadShift ? 'Shift 已应用并松开，可以继续输入。' : DEFAULT_STATUS);
+        }
+      }
+
+      document.addEventListener('click', function (event) {
+        const button = event.target.closest('button.key[data-code]');
+        if (!button) return;
+        const code = button.dataset.code;
+        playClickSound();
+        activateVirtualKey(code);
+        flash(code);
+      });
+
+      // 鼠标点击键帽时不让按钮抢走试打区焦点；触屏仍使用正常的点按事件
+      document.addEventListener('pointerdown', function (event) {
+        if (event.pointerType !== 'mouse') return;
+        const button = event.target.closest('button.key[data-code]');
+        if (button) event.preventDefault();
+      });
+
+      /* ===== 实体键盘 ===== */
+      function syncCapsFromOS(capsState) {
+        if (capsOn === capsState) return;
+        capsOn = capsState;
+        refreshModifiers();
+      }
+
+      function syncNumFromOS(numState) {
+        if (numLockOn === numState) return;
+        numLockOn = numState;
+        refreshModifiers();
+      }
+
+      function isInteractiveTarget(target) {
+        return target instanceof Element && Boolean(target.closest('button, a[href], input, select, textarea, [contenteditable="true"]'));
+      }
+
+      window.addEventListener('keydown', function (event) {
+        const code = event.code;
+        const buttons = buttonsByCode.get(code);
+        const target = event.target;
+
+        // 试打区：优先让浏览器原生处理输入、选择、复合键与中文输入法
+        if (target === typeArea) {
+          if (event.isComposing || event.key === 'Process') return;
+
+          try {
+            syncCapsFromOS(event.getModifierState('CapsLock'));
+            if (code === 'NumLock' || code.startsWith('Numpad')) {
+              syncNumFromOS(event.getModifierState('NumLock'));
+            }
+          } catch (error) {
+            /* 个别环境不支持修饰键状态查询，忽略即可 */
+          }
+
+          if (!event.repeat && buttons) {
+            pressPhysical(code);
+            playClickSound();
+          }
+
+          if (!MODIFIER_CODES.has(code) && !event.ctrlKey && !event.metaKey && !event.altKey) {
+            if (stickyCtrl) {
+              event.preventDefault();
+              stickyCtrl = false;
+              refreshModifiers();
+              runCtrlShortcut(code);
+              return;
+            }
+            if (stickyShift) {
+              const handled = performVirtualKey(code, { shift: true });
+              if (handled) {
+                event.preventDefault();
+                stickyShift = false;
+                refreshModifiers();
+                setStatus('Shift 已应用并松开，可以继续输入。');
+              }
+              return;
+            }
+          }
+          return;
+        }
+
+        // 焦点在其他按钮、链接或表单控件上：保留它们原本的键盘操作
+        if (isInteractiveTarget(target)) return;
+
+        if (event.isComposing || event.key === 'Process') return;
+
+        // 单独按 Shift / Ctrl / Alt 等修饰键：只给反馈，不拦截默认行为
+        if (MODIFIER_CODES.has(code)) {
+          if (!event.repeat && buttons) {
+            pressPhysical(code);
+            playClickSound();
+          }
+          return;
+        }
+
+        // 带系统修饰键的组合交给浏览器，页面不劫持
+        if (event.ctrlKey || event.metaKey || event.altKey) return;
+
+        // 实体数字小键盘反映系统的 Num Lock 状态；普通字母键不干扰屏幕小键盘的开关
+        if (code.startsWith('Numpad')) {
+          try {
+            syncNumFromOS(event.getModifierState('NumLock'));
+          } catch (error) {
+            /* 忽略不支持状态查询的环境 */
+          }
+        }
+
+        // 焦点在页面空白处时，任意字符键会开始输入并自动进入试打区；
+        // 空格、Tab、方向键等仍保留原本的页面滚动和焦点导航用途。
+        if (!isSelfStartingCharacter(code)) {
+          if (!event.repeat && buttons) {
+            pressPhysical(code);
+            playClickSound();
+          }
+          return;
+        }
+
+        try {
+          syncCapsFromOS(event.getModifierState('CapsLock'));
+        } catch (error) {
+          /* 忽略不支持状态查询的环境 */
+        }
+
+        if (!event.repeat && buttons) {
+          pressPhysical(code);
+          playClickSound();
+        }
+
+        const handled = performVirtualKey(code, { shift: event.shiftKey || stickyShift });
+        if (handled) {
+          event.preventDefault();
+          if (stickyShift) {
+            stickyShift = false;
+            refreshModifiers();
+            setStatus(DEFAULT_STATUS);
+          }
+        }
+      });
+
+      window.addEventListener('keyup', function (event) {
+        releasePhysical(event.code);
+        if (event.code === 'CapsLock' || event.code === 'NumLock') {
+          window.setTimeout(function () {
+            try {
+              if (event.code === 'CapsLock') syncCapsFromOS(event.getModifierState('CapsLock'));
+              else syncNumFromOS(event.getModifierState('NumLock'));
+            } catch (error) {
+              /* 忽略 */
+            }
+          }, 0);
+        }
+      });
+
+      window.addEventListener('blur', function () {
+        flashTimers.forEach(function (timer) { window.clearTimeout(timer); });
+        flashTimers.clear();
+        keyButtons.forEach(function (button) { button.classList.remove('pressed'); });
+      });
+
+      typeArea.addEventListener('input', updateStats);
+      clearButton.addEventListener('click', function () {
+        typeArea.value = '';
+        updateStats();
+        focusArea();
+        setStatus('已清空，可以重新开始。');
+      });
+
+      refreshModifiers();
+      updateSoundUI();
+      updateStats();
+    })();
+  </script>
 </body>
 </html>
