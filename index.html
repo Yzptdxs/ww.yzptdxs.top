@@ -119,6 +119,41 @@
       letter-spacing: 0.08em;
     }
 
+    .about-trigger {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 1.9rem;
+      padding: 0.25rem 0.7rem;
+      border: 1px solid rgba(255, 205, 95, 0.28);
+      border-radius: 999px;
+      background: rgba(255, 205, 95, 0.07);
+      color: #ffe39a;
+      font-family: inherit;
+      font-size: 0.7rem;
+      font-weight: 650;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      transition: background 0.18s ease, border-color 0.18s ease, transform 0.12s ease;
+    }
+
+    .about-trigger:active {
+      transform: translateY(1px);
+    }
+
+    .about-trigger:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    @media (hover: hover) {
+      .about-trigger:hover {
+        border-color: rgba(255, 205, 95, 0.5);
+        background: rgba(255, 205, 95, 0.14);
+      }
+    }
+
     h1 {
       font-size: clamp(2.15rem, 5.3vw, 3.75rem);
       line-height: 1.15;
@@ -167,7 +202,7 @@
 
     .pad-head {
       display: flex;
-      align-items: baseline;
+      align-items: center;
       justify-content: space-between;
       gap: 1rem;
       margin-bottom: 0.65rem;
@@ -190,6 +225,14 @@
     .pad-sub {
       color: var(--quiet);
       font-size: 0.77rem;
+    }
+
+    .pad-meta {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+      gap: 0.45rem 0.75rem;
     }
 
     #charCount {
@@ -320,6 +363,117 @@
       cursor: not-allowed;
     }
 
+    .sound-style-toggle {
+      min-width: 6.4rem;
+      border-color: rgba(255, 205, 95, 0.18);
+    }
+
+    .sound-style-toggle[data-style="mechanical"] {
+      border-color: rgba(255, 161, 102, 0.38);
+      background: rgba(255, 138, 80, 0.09);
+      color: #ffd09e;
+    }
+
+    .ime-toggle {
+      min-height: 2rem;
+      padding: 0.3rem 0.72rem 0.3rem 0.42rem;
+      gap: 0.42rem;
+    }
+
+    .ime-glyph {
+      display: inline-grid;
+      place-items: center;
+      width: 1.28rem;
+      height: 1.28rem;
+      border-radius: 0.36rem;
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffe39a;
+      font-size: 0.7rem;
+      font-weight: 800;
+      line-height: 1;
+      transition: background 0.18s ease, color 0.18s ease;
+    }
+
+    .ime-toggle[aria-pressed="true"] {
+      border-color: rgba(255, 205, 95, 0.52);
+      background: rgba(255, 203, 93, 0.12);
+      color: #ffe39a;
+    }
+
+    .ime-toggle[aria-pressed="true"] .ime-glyph {
+      background: linear-gradient(180deg, #ffe889, #f3b63a);
+      color: #352307;
+      box-shadow: 0 1px 0 #93600e;
+    }
+
+    /* ===== 中文输入：交给设备自带的输入法，选字后直接进入试打区 ===== */
+    .ime-panel {
+      display: none;
+      width: 100%;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 1.15rem 1.3rem;
+      align-items: center;
+      gap: 1rem;
+      border: 1px solid rgba(255, 205, 95, 0.22);
+      border-radius: 22px;
+      background:
+        radial-gradient(circle at 8% 15%, rgba(255, 196, 74, 0.13), transparent 15rem),
+        linear-gradient(180deg, rgba(28, 36, 51, 0.94), rgba(17, 23, 35, 0.96));
+      box-shadow: 0 26px 60px -32px rgba(0, 0, 0, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.055);
+    }
+
+    .ime-mode .keyboard,
+    .ime-mode .keyboard-note {
+      display: none;
+    }
+
+    .ime-mode .ime-panel {
+      display: flex;
+    }
+
+    .ime-mode #typeArea {
+      border-color: rgba(255, 205, 95, 0.52);
+    }
+
+    .ime-symbol {
+      flex: 0 0 auto;
+      width: 3.35rem;
+      height: 3.35rem;
+      display: grid;
+      place-items: center;
+      border-radius: 0.95rem;
+      color: #382506;
+      font-size: 1.55rem;
+      font-weight: 800;
+      line-height: 1;
+      background: linear-gradient(180deg, #ffe680 0%, #f4bd42 55%, #d28e15 100%);
+      box-shadow: 0 5px 0 #93600e, 0 12px 22px rgba(0, 0, 0, 0.34), inset 0 2px 2px rgba(255, 255, 255, 0.42);
+    }
+
+    .ime-copy {
+      min-width: 0;
+    }
+
+    .ime-copy h2 {
+      color: #f7edda;
+      font-size: 1.04rem;
+      font-weight: 720;
+      letter-spacing: 0.015em;
+    }
+
+    .ime-copy p {
+      margin-top: 0.38rem;
+      color: #aab7c9;
+      font-size: 0.85rem;
+      line-height: 1.75;
+    }
+
+    .ime-copy strong {
+      color: #ffe39a;
+      font-weight: 650;
+    }
+
     /* ===== 键盘底座 ===== */
     .keyboard {
       width: 100%;
@@ -443,6 +597,19 @@
       --key-shade: rgba(120, 27, 0, 0.25);
       --key-text-shadow: 0 1px 1px rgba(255, 222, 178, 0.38);
       font-weight: 780;
+    }
+
+    .key--ime {
+      --key-top: #a1f0e5;
+      --key-mid: #61ccc3;
+      --key-bottom: #349da0;
+      --key-edge: #1b5d68;
+      --key-ink: #06272e;
+      --key-highlight: rgba(255, 255, 255, 0.4);
+      --key-shade: rgba(0, 62, 70, 0.22);
+      --key-text-shadow: none;
+      font-size: 0.88rem;
+      font-weight: 800;
     }
 
     /* 可锁定的修饰键：青绿色表示“正在保持” */
@@ -625,12 +792,191 @@
       font-weight: 650;
     }
 
+    .note-cn {
+      display: block;
+      margin-top: 0.2rem;
+    }
+
     .site-footer {
       padding-top: 0.25rem;
       color: #667388;
       font-size: 0.73rem;
       text-align: center;
       letter-spacing: 0.04em;
+    }
+
+    /* ===== 关于：原生对话框，支持 Esc 和点击遮罩关闭 ===== */
+    .about-dialog {
+      width: min(calc(100% - 2rem), 35rem);
+      max-height: calc(100vh - 2rem);
+      margin: auto;
+      padding: 0;
+      overflow: auto;
+      border: 0;
+      border-radius: 24px;
+      background: transparent;
+      color: var(--page-ink);
+    }
+
+    .about-dialog::backdrop {
+      background: rgba(4, 7, 13, 0.78);
+      backdrop-filter: blur(7px);
+    }
+
+    .about-dialog[open] {
+      animation: about-in 0.22s ease-out;
+    }
+
+    @keyframes about-in {
+      from { opacity: 0; transform: translateY(10px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .about-card {
+      position: relative;
+      padding: 1.75rem 1.75rem 1.55rem;
+      border: 1px solid rgba(255, 210, 115, 0.22);
+      border-radius: 24px;
+      background:
+        radial-gradient(circle at 10% 0%, rgba(255, 196, 74, 0.17), transparent 18rem),
+        linear-gradient(160deg, #1b2434 0%, #111724 70%);
+      box-shadow: 0 40px 90px -24px rgba(0, 0, 0, 0.92), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+    }
+
+    .about-close {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      width: 2.3rem;
+      height: 2.3rem;
+      display: grid;
+      place-items: center;
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.05);
+      color: #cbd5e4;
+      font-family: inherit;
+      font-size: 1.18rem;
+      line-height: 1;
+      cursor: pointer;
+      transition: background 0.18s ease, border-color 0.18s ease, transform 0.12s ease;
+    }
+
+    .about-close:active {
+      transform: translateY(1px);
+    }
+
+    .about-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: #f2c45e;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+    }
+
+    .about-kicker::before {
+      content: "";
+      width: 1.2rem;
+      height: 1px;
+      background: #f2c45e;
+    }
+
+    .about-card h2 {
+      max-width: 19rem;
+      margin-top: 0.6rem;
+      color: #f8f3e7;
+      font-size: clamp(1.45rem, 4vw, 1.9rem);
+      line-height: 1.32;
+      letter-spacing: -0.025em;
+    }
+
+    .about-intro {
+      margin-top: 0.85rem;
+      color: #b3bfd0;
+      font-size: 0.92rem;
+      line-height: 1.8;
+    }
+
+    .about-features {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 1rem;
+    }
+
+    .about-feature {
+      padding: 0.4rem 0.68rem;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.04);
+      color: #d4dce8;
+      font-size: 0.76rem;
+      line-height: 1.4;
+      white-space: nowrap;
+    }
+
+    .about-feature::before {
+      content: "✓";
+      margin-right: 0.35rem;
+      color: #69d6c9;
+      font-weight: 800;
+    }
+
+    .about-privacy {
+      margin-top: 1rem;
+      padding-top: 0.85rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      color: #8e9cb0;
+      font-size: 0.78rem;
+      line-height: 1.7;
+    }
+
+    .about-actions {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 1.15rem;
+    }
+
+    .about-cta {
+      appearance: none;
+      min-height: 2.55rem;
+      padding: 0.55rem 1.05rem;
+      border: 0;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #ffe680 0%, #f4bd42 55%, #d28e15 100%);
+      color: #382506;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 750;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #93600e, 0 10px 20px -8px rgba(0, 0, 0, 0.6);
+      transition: transform 0.12s ease, filter 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .about-cta:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #93600e;
+    }
+
+    .about-close:focus-visible,
+    .about-cta:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 3px;
+    }
+
+    @media (hover: hover) {
+      .about-close:hover {
+        border-color: rgba(255, 255, 255, 0.24);
+        background: rgba(255, 255, 255, 0.1);
+      }
+
+      .about-cta:hover {
+        filter: brightness(1.05);
+        transform: translateY(-1px);
+      }
     }
 
     /* ===== 小桌面 / 平板横屏仍保留完整键盘，但收紧尺寸 ===== */
@@ -717,6 +1063,16 @@
         display: none;
       }
 
+      .pad-head {
+        gap: 0.65rem;
+      }
+
+      .ime-toggle {
+        min-height: 2.3rem;
+        padding: 0.36rem 0.68rem 0.36rem 0.42rem;
+        font-size: 0.76rem;
+      }
+
       #typeArea {
         min-height: 5.4rem;
         padding: 0.8rem 0.85rem;
@@ -795,6 +1151,64 @@
         text-align: left;
         padding-inline: 0.25rem;
       }
+
+      .ime-panel {
+        max-width: 600px;
+        padding: 1rem 0.95rem;
+        align-items: flex-start;
+        border-radius: 18px;
+      }
+
+      .ime-symbol {
+        width: 2.9rem;
+        height: 2.9rem;
+        border-radius: 0.8rem;
+        font-size: 1.35rem;
+      }
+
+      .ime-copy h2 {
+        font-size: 0.96rem;
+      }
+
+      .ime-copy p {
+        font-size: 0.8rem;
+        line-height: 1.7;
+      }
+
+      .about-dialog {
+        width: min(calc(100% - 1.5rem), 33rem);
+        border-radius: 20px;
+      }
+
+      .about-card {
+        padding: 1.45rem 1.2rem 1.25rem;
+        border-radius: 20px;
+      }
+
+      .about-close {
+        top: 0.75rem;
+        right: 0.75rem;
+        width: 2.35rem;
+        height: 2.35rem;
+      }
+
+      .about-card h2 {
+        padding-right: 1.6rem;
+      }
+
+      .about-intro {
+        font-size: 0.86rem;
+        line-height: 1.75;
+      }
+
+      .about-feature {
+        font-size: 0.72rem;
+        white-space: normal;
+      }
+
+      .about-privacy {
+        font-size: 0.75rem;
+      }
     }
 
     @media (max-width: 360px) {
@@ -845,6 +1259,23 @@
         padding-inline: 0.7rem;
         font-size: 0.76rem;
       }
+
+      .pad-head {
+        gap: 0.4rem;
+      }
+
+      .pad-meta {
+        gap: 0.35rem 0.5rem;
+      }
+
+      .ime-toggle {
+        padding-inline: 0.38rem 0.58rem;
+      }
+
+      .ime-panel {
+        padding-inline: 0.8rem;
+        gap: 0.75rem;
+      }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -854,8 +1285,15 @@
 
       .key,
       .utility,
-      #typeArea {
+      #typeArea,
+      .about-trigger,
+      .about-close,
+      .about-cta {
         transition-duration: 0.01ms !important;
+      }
+
+      .about-dialog[open] {
+        animation: none;
       }
     }
   </style>
@@ -863,13 +1301,14 @@
 <body>
   <div class="page">
     <header class="hero">
-      <div class="brand" aria-label="Ww 小彭的网页，互动键盘">
+      <div class="brand">
         <span class="brand-mark" aria-hidden="true">Ww</span>
         <span class="brand-name">小彭的网页</span>
         <span class="brand-tag">互动键盘</span>
+        <button class="about-trigger" id="aboutOpen" type="button" aria-haspopup="dialog">关于</button>
       </div>
-      <h1>按一下</h1>
-      <p class="lead">点一点屏幕上的键帽，或者直接敲<span class="nowrap">实体键盘</span>。文字会落进试打区，嗒声也会跟着响起。</p>
+      <h1>按一下，<span>真的能打字。</span></h1>
+      <p class="lead">点一点屏幕上的键帽，或者直接敲<span class="nowrap">实体键盘</span>；中文可以用系统输入法打。文字会落进试打区，嗒声也会跟着响起。</p>
     </header>
 
     <main class="workspace">
@@ -879,7 +1318,13 @@
             <label class="pad-title" id="padTitle" for="typeArea">试打区</label>
             <span class="pad-sub">在这里看看按键的效果</span>
           </div>
-          <span id="charCount" aria-label="已输入字符数">0 个字符</span>
+          <div class="pad-meta">
+            <button class="utility ime-toggle" id="imeToggle" type="button" aria-pressed="false" aria-label="中文输入模式，开启后使用系统输入法">
+              <span class="ime-glyph" aria-hidden="true">中</span>
+              <span>中文输入</span>
+            </button>
+            <span id="charCount" aria-label="已输入字符数">0 个字符</span>
+          </div>
         </div>
         <textarea id="typeArea" inputmode="none" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="点按键帽，或用实体键盘输入……" aria-describedby="statusText keyboardNote"></textarea>
         <div class="pad-foot">
@@ -892,6 +1337,9 @@
                 <path class="sound-slash" d="M5 4.5l14 15" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
               </svg>
               <span id="soundLabel">声音：开</span>
+            </button>
+            <button class="utility sound-style-toggle" id="soundStyleToggle" type="button" data-style="soft" aria-label="切换按键音色，当前为轻响" title="点一下切换轻响 / 机械音色">
+              <span id="soundStyleLabel">音色：轻响</span>
             </button>
             <button class="utility" id="clearButton" type="button" disabled>清空</button>
           </div>
@@ -1095,19 +1543,48 @@
         </div>
 
         <div class="mobile-row" role="group" aria-label="标点与空格">
+          <button class="key key--ime unit-1-25" id="mobileImeKey" type="button" aria-label="切换到中文输入">中</button>
           <button class="key key--alpha" type="button" data-code="Comma" aria-label="逗号">,</button>
           <button class="key key--alpha key--space unit-5" type="button" data-code="Space" aria-label="空格">&nbsp;</button>
           <button class="key key--alpha" type="button" data-code="Period" aria-label="句号">.</button>
         </div>
       </div>
 
+      <section class="ime-panel" id="imePanel" aria-labelledby="imeTitle" aria-describedby="imeHelp">
+        <div class="ime-symbol" aria-hidden="true">中</div>
+        <div class="ime-copy">
+          <h2 id="imeTitle">中文输入已开启</h2>
+          <p id="imeHelp">直接敲实体键盘，或在手机上点一下上方试打区，用设备自带的中文输入法打字，选字后会显示在试打区。<strong>再点一次“中文输入”</strong>，就能回到键帽键盘。</p>
+        </div>
+      </section>
+
       <p class="keyboard-note" id="keyboardNote">
         <strong>怎么玩：</strong>字母、数字、符号和常用编辑键都能真的输入。Shift 点一下可保持一次，Caps Lock、Ctrl 和数字键盘锁点一下会保持状态。F 区与 Alt / Win 等系统功能键只演示手感，手机上会自动收起不常用的按键。
+        <span class="note-cn"><strong>中文输入：</strong>点试打区上方的“中文输入”，或手机键盘左下角的“中”，就能用设备自带的中文输入法打中文。</span>
+        <span class="note-cn"><strong>声音：</strong>“声音”按钮可以静音；“音色”按钮可在轻响和机械音之间切换，切换时会自动试听。</span>
       </p>
     </main>
 
     <footer class="site-footer">Ww 小彭的网页 · 一块会出声的互动键盘</footer>
   </div>
+
+  <dialog class="about-dialog" id="aboutDialog" aria-labelledby="aboutTitle" aria-describedby="aboutIntro">
+    <div class="about-card">
+      <button class="about-close" id="aboutClose" type="button" aria-label="关闭关于窗口">×</button>
+      <span class="about-kicker">ABOUT · 关于</span>
+      <h2 id="aboutTitle">一块真的能打字、<br>会出声的互动键盘。</h2>
+      <p class="about-intro" id="aboutIntro">这里是 Ww 小彭的网页。键盘不只用来好看：点按键帽或敲实体键盘，文字会落进试打区，声音也会跟着响起。</p>
+      <div class="about-features" aria-label="这个网页能做什么">
+        <span class="about-feature">轻响与机械两种音色</span>
+        <span class="about-feature">英文键帽 + 系统中文输入</span>
+        <span class="about-feature">手机、平板和电脑都能用</span>
+      </div>
+      <p class="about-privacy">你输入的内容只留在这个页面的试打区里，不会上传。声音开关和音色偏好只保存在当前设备上。</p>
+      <div class="about-actions">
+        <button class="about-cta" id="aboutStart" type="button">开始打字</button>
+      </div>
+    </div>
+  </dialog>
 
   <script>
     (function () {
@@ -1118,7 +1595,15 @@
       const charCount = document.getElementById('charCount');
       const soundToggle = document.getElementById('soundToggle');
       const soundLabel = document.getElementById('soundLabel');
+      const soundStyleToggle = document.getElementById('soundStyleToggle');
+      const soundStyleLabel = document.getElementById('soundStyleLabel');
       const clearButton = document.getElementById('clearButton');
+      const imeToggle = document.getElementById('imeToggle');
+      const mobileImeKey = document.getElementById('mobileImeKey');
+      const aboutDialog = document.getElementById('aboutDialog');
+      const aboutOpen = document.getElementById('aboutOpen');
+      const aboutClose = document.getElementById('aboutClose');
+      const aboutStart = document.getElementById('aboutStart');
       const keyButtons = Array.from(document.querySelectorAll('button.key[data-code]'));
 
       const buttonsByCode = new Map();
@@ -1130,6 +1615,7 @@
 
       const DEFAULT_STATUS = '准备好了，随便按一个键吧。';
       const STORAGE_KEY = 'ww-keyboard-sound';
+      const STYLE_STORAGE_KEY = 'ww-keyboard-sound-style';
       const SHIFT_CODES = ['ShiftLeft', 'ShiftRight'];
       const CTRL_CODES = ['ControlLeft', 'ControlRight'];
       const ALT_CODES = ['AltLeft', 'AltRight'];
@@ -1147,6 +1633,10 @@
       let stickyCtrl = false;
       let capsOn = false;
       let numLockOn = true;
+      let chineseInputOn = false;
+
+      const KEYBOARD_PLACEHOLDER = '点按键帽，或用实体键盘输入……';
+      const IME_PLACEHOLDER = '用中文输入法在这里打字，选字后会显示……';
 
       function setStatus(message) {
         statusEl.textContent = message;
@@ -1162,6 +1652,15 @@
 
       let audioCtx = null;
       let noiseBuffer = null;
+      let mechanicalNoiseBuffer = null;
+      let soundStyle = 'soft';
+      const soundingKeys = new Set();
+
+      try {
+        if (window.localStorage.getItem(STYLE_STORAGE_KEY) === 'mechanical') soundStyle = 'mechanical';
+      } catch (error) {
+        /* 存储不可用时使用默认的轻响音色 */
+      }
 
       function initAudio() {
         if (!audioCtx) {
@@ -1188,49 +1687,110 @@
         return noiseBuffer;
       }
 
-      function playClickSound() {
+      function getMechanicalNoiseBuffer(ctx) {
+        if (mechanicalNoiseBuffer) return mechanicalNoiseBuffer;
+        const length = Math.floor(ctx.sampleRate * 0.12);
+        mechanicalNoiseBuffer = ctx.createBuffer(1, length, ctx.sampleRate);
+        const data = mechanicalNoiseBuffer.getChannelData(0);
+        for (let i = 0; i < length; i++) data[i] = Math.random() * 2 - 1;
+        return mechanicalNoiseBuffer;
+      }
+
+      function playSoftSound(ctx, now) {
+        const osc1 = ctx.createOscillator();
+        osc1.type = 'sine';
+        osc1.frequency.setValueAtTime(1400, now);
+        osc1.frequency.exponentialRampToValueAtTime(500, now + 0.035);
+
+        const osc2 = ctx.createOscillator();
+        osc2.type = 'triangle';
+        osc2.frequency.setValueAtTime(320, now);
+        osc2.frequency.exponentialRampToValueAtTime(160, now + 0.045);
+
+        const gain1 = ctx.createGain();
+        const gain2 = ctx.createGain();
+        gain1.gain.setValueAtTime(0.035, now);
+        gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
+        gain2.gain.setValueAtTime(0.02, now);
+        gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+
+        const noiseSource = ctx.createBufferSource();
+        noiseSource.buffer = getNoiseBuffer(ctx);
+        const noiseGain = ctx.createGain();
+        noiseGain.gain.setValueAtTime(0.012, now);
+        noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+
+        osc1.connect(gain1);
+        osc2.connect(gain2);
+        gain1.connect(ctx.destination);
+        gain2.connect(ctx.destination);
+        noiseSource.connect(noiseGain);
+        noiseGain.connect(ctx.destination);
+
+        osc1.start(now);
+        osc2.start(now);
+        noiseSource.start(now);
+        osc1.stop(now + 0.09);
+        osc2.stop(now + 0.09);
+        noiseSource.stop(now + 0.055);
+      }
+
+      function createNoiseBurst(ctx, now, kind, frequency, quality, peakGain, attack, decay) {
+        const source = ctx.createBufferSource();
+        source.buffer = getMechanicalNoiseBuffer(ctx);
+        const filter = ctx.createBiquadFilter();
+        filter.type = kind;
+        filter.frequency.setValueAtTime(frequency, now);
+        filter.Q.setValueAtTime(quality, now);
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(peakGain, now + attack);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + decay);
+        source.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+        source.start(now);
+        source.stop(now + decay + 0.012);
+      }
+
+      function createThock(ctx, now, type, startFrequency, endFrequency, peakGain, duration) {
+        const osc = ctx.createOscillator();
+        osc.type = type;
+        osc.frequency.setValueAtTime(startFrequency, now);
+        osc.frequency.exponentialRampToValueAtTime(endFrequency, now + duration * 0.72);
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(peakGain, now);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.012);
+      }
+
+      function playMechanicalSound(ctx, now, isRelease) {
+        // 每次按压略微改变音高，模拟不同轴体的细微差异，避免听起来像电子蜂鸣。
+        const variation = 0.94 + Math.random() * 0.12;
+        if (isRelease) {
+          createNoiseBurst(ctx, now, 'bandpass', 4300 * variation, 1.25, 0.045, 0.001, 0.022);
+          createThock(ctx, now, 'triangle', 620 * variation, 340 * variation, 0.022, 0.024);
+          return;
+        }
+
+        // 上盖清脆的“咔”、轴体与定位板的短促回响、底部的低沉“嗒”三层合成。
+        createNoiseBurst(ctx, now, 'bandpass', 3200 * variation, 1.1, 0.1, 0.0015, 0.032);
+        createNoiseBurst(ctx, now, 'bandpass', 860 * variation, 0.8, 0.075, 0.002, 0.058);
+        createThock(ctx, now, 'triangle', 180 * variation, 74 * variation, 0.105, 0.082);
+        createThock(ctx, now, 'sine', 128 * variation, 66 * variation, 0.045, 0.095);
+      }
+
+      function playKeySound(stage) {
         if (!soundEnabled) return;
         try {
           const ctx = initAudio();
           if (!ctx) return;
           const now = ctx.currentTime;
-
-          const osc1 = ctx.createOscillator();
-          osc1.type = 'sine';
-          osc1.frequency.setValueAtTime(1400, now);
-          osc1.frequency.exponentialRampToValueAtTime(500, now + 0.035);
-
-          const osc2 = ctx.createOscillator();
-          osc2.type = 'triangle';
-          osc2.frequency.setValueAtTime(320, now);
-          osc2.frequency.exponentialRampToValueAtTime(160, now + 0.045);
-
-          const gain1 = ctx.createGain();
-          const gain2 = ctx.createGain();
-          gain1.gain.setValueAtTime(0.035, now);
-          gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
-          gain2.gain.setValueAtTime(0.02, now);
-          gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
-
-          const noiseSource = ctx.createBufferSource();
-          noiseSource.buffer = getNoiseBuffer(ctx);
-          const noiseGain = ctx.createGain();
-          noiseGain.gain.setValueAtTime(0.012, now);
-          noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
-
-          osc1.connect(gain1);
-          osc2.connect(gain2);
-          gain1.connect(ctx.destination);
-          gain2.connect(ctx.destination);
-          noiseSource.connect(noiseGain);
-          noiseGain.connect(ctx.destination);
-
-          osc1.start(now);
-          osc2.start(now);
-          noiseSource.start(now);
-          osc1.stop(now + 0.09);
-          osc2.stop(now + 0.09);
-          noiseSource.stop(now + 0.055);
+          if (soundStyle === 'mechanical') playMechanicalSound(ctx, now, stage === 'up');
+          else if (stage !== 'up') playSoftSound(ctx, now);
         } catch (error) {
           /* 浏览器禁用音频时，输入功能仍然正常 */
         }
@@ -1239,6 +1799,13 @@
       function updateSoundUI() {
         soundToggle.setAttribute('aria-pressed', String(soundEnabled));
         soundLabel.textContent = soundEnabled ? '声音：开' : '声音：关';
+      }
+
+      function updateSoundStyleUI() {
+        const mechanical = soundStyle === 'mechanical';
+        soundStyleToggle.dataset.style = soundStyle;
+        soundStyleLabel.textContent = mechanical ? '音色：机械' : '音色：轻响';
+        soundStyleToggle.setAttribute('aria-label', '切换按键音色，当前为' + (mechanical ? '机械音' : '轻响'));
       }
 
       soundToggle.addEventListener('click', function () {
@@ -1250,11 +1817,63 @@
         }
         updateSoundUI();
         if (soundEnabled) {
-          playClickSound();
-          setStatus('声音已开启。');
+          playKeySound('down');
+          setStatus(soundStyle === 'mechanical' ? '声音已开启：现在使用的是机械音色。' : '声音已开启：现在使用的是轻响音色。');
         } else {
           setStatus('已静音，仍然可以继续打字。');
         }
+      });
+
+      soundStyleToggle.addEventListener('click', function () {
+        soundStyle = soundStyle === 'soft' ? 'mechanical' : 'soft';
+        try {
+          window.localStorage.setItem(STYLE_STORAGE_KEY, soundStyle);
+        } catch (error) {
+          /* 存储不可用时只改变本次页面状态 */
+        }
+        updateSoundStyleUI();
+
+        if (soundEnabled) {
+          playKeySound('down');
+          setStatus(soundStyle === 'mechanical' ? '已切换到机械音：更清脆，更有回弹感。' : '已切换到轻响：柔和、短促的嗒声。');
+        } else if (soundStyle === 'mechanical') {
+          setStatus('音色已切换为机械；声音目前关闭，点“声音：关”就能试听。');
+        } else {
+          setStatus('音色已切换为轻响；声音目前关闭，点“声音：关”就能试听。');
+        }
+      });
+
+      /* ===== 中文输入模式：启用设备自带的输入法，不在页面里自造字库 ===== */
+      function setChineseInput(enabled) {
+        if (chineseInputOn === enabled) return;
+        chineseInputOn = enabled;
+        typeArea.setAttribute('inputmode', enabled ? 'text' : 'none');
+        typeArea.placeholder = enabled ? IME_PLACEHOLDER : KEYBOARD_PLACEHOLDER;
+        document.body.classList.toggle('ime-mode', enabled);
+        imeToggle.setAttribute('aria-pressed', String(enabled));
+        imeToggle.setAttribute('aria-label', enabled ? '中文输入模式已开启，点击回到键帽键盘' : '中文输入模式，开启后使用系统输入法');
+
+        if (enabled) {
+          if (stickyShift || stickyCtrl) {
+            stickyShift = false;
+            stickyCtrl = false;
+            refreshModifiers();
+          }
+          setStatus('中文输入已开启：用系统中文输入法打字，选字后会显示在试打区。');
+          focusArea();
+        } else {
+          typeArea.blur();
+          setStatus('已回到键帽键盘，可以继续点按键帽。');
+        }
+      }
+
+      imeToggle.addEventListener('click', function () {
+        setChineseInput(!chineseInputOn);
+      });
+
+      mobileImeKey.addEventListener('click', function () {
+        playKeySound('down');
+        setChineseInput(true);
       });
 
       /* ===== 键帽反馈 ===== */
@@ -1773,7 +2392,7 @@
         const button = event.target.closest('button.key[data-code]');
         if (!button) return;
         const code = button.dataset.code;
-        playClickSound();
+        playKeySound('down');
         activateVirtualKey(code);
         flash(code);
       });
@@ -1802,6 +2421,13 @@
         return target instanceof Element && Boolean(target.closest('button, a[href], input, select, textarea, [contenteditable="true"]'));
       }
 
+      function startPhysicalFeedback(code, buttons, isRepeat) {
+        if (isRepeat || !buttons) return;
+        pressPhysical(code);
+        playKeySound('down');
+        if (soundStyle === 'mechanical') soundingKeys.add(code);
+      }
+
       window.addEventListener('keydown', function (event) {
         const code = event.code;
         const buttons = buttonsByCode.get(code);
@@ -1820,10 +2446,7 @@
             /* 个别环境不支持修饰键状态查询，忽略即可 */
           }
 
-          if (!event.repeat && buttons) {
-            pressPhysical(code);
-            playClickSound();
-          }
+          startPhysicalFeedback(code, buttons, event.repeat);
 
           if (!MODIFIER_CODES.has(code) && !event.ctrlKey && !event.metaKey && !event.altKey) {
             if (stickyCtrl) {
@@ -1852,12 +2475,19 @@
 
         if (event.isComposing || event.key === 'Process') return;
 
+        // 中文模式由系统输入法接管；焦点不在试打区时，不把字母误当作键帽输入。
+        if (chineseInputOn) {
+          if (!event.ctrlKey && !event.metaKey && !event.altKey && isSelfStartingCharacter(code)) {
+            event.preventDefault();
+            focusArea();
+            setStatus('已回到试打区，请用系统中文输入法输入。');
+          }
+          return;
+        }
+
         // 单独按 Shift / Ctrl / Alt 等修饰键：只给反馈，不拦截默认行为
         if (MODIFIER_CODES.has(code)) {
-          if (!event.repeat && buttons) {
-            pressPhysical(code);
-            playClickSound();
-          }
+          startPhysicalFeedback(code, buttons, event.repeat);
           return;
         }
 
@@ -1876,10 +2506,7 @@
         // 焦点在页面空白处时，任意字符键会开始输入并自动进入试打区；
         // 空格、Tab、方向键等仍保留原本的页面滚动和焦点导航用途。
         if (!isSelfStartingCharacter(code)) {
-          if (!event.repeat && buttons) {
-            pressPhysical(code);
-            playClickSound();
-          }
+          startPhysicalFeedback(code, buttons, event.repeat);
           return;
         }
 
@@ -1889,10 +2516,7 @@
           /* 忽略不支持状态查询的环境 */
         }
 
-        if (!event.repeat && buttons) {
-          pressPhysical(code);
-          playClickSound();
-        }
+        startPhysicalFeedback(code, buttons, event.repeat);
 
         const handled = performVirtualKey(code, { shift: event.shiftKey || stickyShift });
         if (handled) {
@@ -1906,6 +2530,10 @@
       });
 
       window.addEventListener('keyup', function (event) {
+        if (soundingKeys.has(event.code)) {
+          soundingKeys.delete(event.code);
+          playKeySound('up');
+        }
         releasePhysical(event.code);
         if (event.code === 'CapsLock' || event.code === 'NumLock') {
           window.setTimeout(function () {
@@ -1922,10 +2550,18 @@
       window.addEventListener('blur', function () {
         flashTimers.forEach(function (timer) { window.clearTimeout(timer); });
         flashTimers.clear();
+        soundingKeys.clear();
         keyButtons.forEach(function (button) { button.classList.remove('pressed'); });
       });
 
       typeArea.addEventListener('input', updateStats);
+      typeArea.addEventListener('compositionstart', function () {
+        setStatus('正在用中文输入法打字，选字完成后就会显示在试打区。');
+      });
+      typeArea.addEventListener('compositionend', function () {
+        updateStats();
+        if (chineseInputOn) setStatus('中文已输入，可以继续打字。');
+      });
       clearButton.addEventListener('click', function () {
         typeArea.value = '';
         updateStats();
@@ -1933,8 +2569,32 @@
         setStatus('已清空，可以重新开始。');
       });
 
+      /* ===== 关于对话框 ===== */
+      aboutOpen.addEventListener('click', function () {
+        if (typeof aboutDialog.showModal === 'function') aboutDialog.showModal();
+        else aboutDialog.setAttribute('open', '');
+      });
+
+      aboutClose.addEventListener('click', function () {
+        if (typeof aboutDialog.close === 'function') aboutDialog.close();
+        else aboutDialog.removeAttribute('open');
+      });
+
+      aboutStart.addEventListener('click', function () {
+        if (typeof aboutDialog.close === 'function') aboutDialog.close();
+        else aboutDialog.removeAttribute('open');
+        focusArea();
+      });
+
+      aboutDialog.addEventListener('click', function (event) {
+        if (event.target !== aboutDialog) return;
+        if (typeof aboutDialog.close === 'function') aboutDialog.close();
+        else aboutDialog.removeAttribute('open');
+      });
+
       refreshModifiers();
       updateSoundUI();
+      updateSoundStyleUI();
       updateStats();
     })();
   </script>
